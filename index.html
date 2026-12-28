@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USER TAXI — Ride & Driver Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+    }
+    #map {
+      height: 280px;
+      border-radius: 1rem;
+      z-index: 1;
+    }
+    .card {
+      background: #131c31;
+      border: 1px solid #24324d;
+    }
+    @keyframes pulse-green {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.06); opacity: 0.7; }
+    }
+    .pulse-ring {
+      animation: pulse-green 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center font-extrabold text-slate-950 text-base shadow">
+          UT
+        </div>
+        <div>
+          <span class="text-lg font-extrabold tracking-tight text-white">USER <span class="text-emerald-400">TAXI</span></span>
+          <p class="text-[10px] text-slate-400 leading-none">Yangon Ride Portal</p>
+        </div>
+      </div>
+
+      <div id="topUserArea" class="hidden items-center gap-2.5">
+        <div class="text-right leading-tight">
+          <div id="navUserName" class="text-xs font-bold text-white"></div>
+          <div id="navUserRole" class="text-[10px] font-semibold text-emerald-400 uppercase"></div>
+        </div>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-xs font-bold">
+          ထွက်မည်
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTH SCREEN -->
+  <main id="authScreen" class="flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-md card rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="text-center">
+        <h1 class="text-2xl font-extrabold text-white">USER <span class="text-emerald-400">TAXI</span> မှ ကြိုဆိုပါတယ်</h1>
+        <p class="text-xs text-slate-400 mt-1">User (ခရီးသည်) သို့မဟုတ် Driver (ကားသမား) ရွေးချယ်ဝင်ရောက်ပါ</p>
+      </div>
+
+      <!-- Role Toggle -->
+      <div class="grid grid-cols-2 gap-2 p-1 bg-[#0b1120] rounded-xl border border-slate-800">
+        <button id="roleUserBtn" onclick="selectRole('user')" class="py-2 rounded-lg text-sm font-bold bg-emerald-500 text-slate-950 transition">
+          User (ခရီးသည်)
+        </button>
+        <button id="roleDriverBtn" onclick="selectRole('driver')" class="py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white transition">
+          Driver (ကားသမား)
+        </button>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="grid grid-cols-2 gap-2 border-b border-slate-800 pb-3">
+        <button id="modeLoginBtn" onclick="selectMode('login')" class="py-1.5 text-sm font-bold text-emerald-400 border-b-2 border-emerald-400">
+          အကောင့်ဝင်ရန်
+        </button>
+        <button id="modeSignupBtn" onclick="selectMode('signup')" class="py-1.5 text-sm font-bold text-slate-400 hover:text-white border-b-2 border-transparent">
+          အကောင့်သစ်ဖွင့်ရန်
+        </button>
+      </div>
+
+      <div id="authMsg" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+      <!-- Auth Form -->
+      <form id="authForm" onsubmit="handleAuth(event)" class="space-y-3.5">
+        <div id="fieldName" class="hidden">
+          <label class="block text-xs text-slate-300 mb-1">နာမည်</label>
+          <input id="inpName" type="text" placeholder="ဥပမာ - ကျော်ဇင်စိုး" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">ဖုန်းနံပါတ်</label>
+          <input id="inpPhone" type="tel" required placeholder="09xxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Password</label>
+          <input id="inpPass" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <!-- Driver Only: ID Card -->
+        <div id="fieldIdCard" class="hidden">
+          <label class="block text-xs text-slate-300 mb-1">ID ကတ် / မှတ်ပုံတင်နံပါတ်</label>
+          <input id="inpIdCard" type="text" placeholder="ဥပမာ - ၁၂/သဃက(နိုင်)၁၂၃၄၅၆" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <!-- Driver Signup Only: Address -->
+        <div id="fieldAddress" class="hidden">
+          <label class="block text-xs text-slate-300 mb-1">မိမိနေထိုင်သည့်နေရာ</label>
+          <input id="inpAddress" type="text" placeholder="ဥပမာ - သင်္ဃန်းကျွန်းမြို့နယ်၊ ရန်ကုန်" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg">
+          အကောင့်ဝင်မည်
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- DASHBOARD -->
+  <section id="appScreen" class="hidden max-w-5xl w-full mx-auto px-4 py-5 space-y-5 flex-1">
+    <!-- Live Map -->
+    <div class="card rounded-2xl p-3">
+      <div id="map"></div>
+    </div>
+
+    <!-- USER VIEW -->
+    <div id="userView" class="hidden space-y-4">
+      <!-- Booking Form -->
+      <div id="bookingFormCard" class="card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-white">ကားခေါ်ရန်</h2>
+          <button onclick="detectLocation()" class="text-xs text-emerald-400 hover:underline font-semibold">📍 နေရာပြန်ရှာရန်</button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">မိမိရှိရာနေရာ (Auto)</label>
+            <input id="pickupInput" type="text" value="သင်္ဃန်းကျွန်းမြို့နယ်၊ ရန်ကုန်" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-emerald-400 font-semibold text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">မိမိသွားမည့်နေရာ</label>
+            <select id="dropoffSelect" onchange="calculateFare()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm">
+              <option value="ဆူးလေ၊ ကျောက်တံတား|4500">ဆူးလေ၊ ကျောက်တံတား (4,500 MMK)</option>
+              <option value="မြန်မာပလာဇာ၊ ဗဟန်း|3500">မြန်မာပလာဇာ၊ ဗဟန်း (3,500 MMK)</option>
+              <option value="လှည်းတန်းစင်တာ၊ ကမာရွတ်|5000">လှည်းတန်းစင်တာ၊ ကမာရွတ် (5,000 MMK)</option>
+              <option value="ရန်ကုန်လေဆိပ် (မင်္ဂလာဒုံ)|8500">ရန်ကုန်လေဆိပ်၊ မင်္ဂလာဒုံ (8,500 MMK)</option>
+              <option value="သာကေတ Capital|4000">သာကေတ Capital (4,000 MMK)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#0b1120] border border-slate-800">
+          <span class="text-xs text-slate-400">ခန့်မှန်းကားခ</span>
+          <span id="fareDisplay" class="text-base font-extrabold text-emerald-400">4,500 MMK</span>
+        </div>
+
+        <button onclick="requestRide()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+          ကားခေါ်မည်
+        </button>
+      </div>
+
+      <!-- Active Ride Status (User) -->
+      <div id="userRideStatusCard" class="hidden card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center gap-3">
+          <div id="statusDot" class="w-3.5 h-3.5 rounded-full bg-amber-400 pulse-ring"></div>
+          <div>
+            <h3 id="rideStatusTitle" class="text-base font-extrabold text-white"></h3>
+            <p id="rideStatusSub" class="text-xs text-slate-300"></p>
+          </div>
+        </div>
+
+        <div id="driverInfoBox" class="hidden p-4 rounded-xl bg-[#0b1120] border border-slate-700 space-y-2 text-sm">
+          <div class="flex justify-between"><span class="text-slate-400">ကားသမားအမည်:</span><strong id="assignedDriverName" class="text-white"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-400">ဖုန်းနံပါတ်:</span><strong id="assignedDriverPhone" class="text-emerald-400"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-400">ID ကတ်:</span><strong id="assignedDriverId" class="text-slate-200"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-400">ရောက်ရှိမည့်အချိန် (ETA):</span><strong id="assignedDriverEta" class="text-amber-400"></strong></div>
+        </div>
+
+        <button onclick="cancelRide()" id="cancelRideBtn" class="w-full py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 font-bold text-sm">
+          ခရီးစဉ်ပယ်ဖျက်မည်
+        </button>
+      </div>
+    </div>
+
+    <!-- DRIVER VIEW -->
+    <div id="driverView" class="hidden space-y-4">
+      <div class="card rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Driver အခြေအနေ</h2>
+          <p id="driverStatusText" class="text-xs text-emerald-400 font-semibold">အွန်လိုင်း (အနီးအနားကားခေါ်မှုများ စောင့်နေသည်...)</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold border border-emerald-500/30">ONLINE</span>
+      </div>
+
+      <!-- Incoming Request Alert (First-come First-served) -->
+      <div id="incomingRideCard" class="hidden card rounded-2xl p-5 border-2 border-emerald-500 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold">🔔 ကားအငှားခေါ်နေပါတယ်!</span>
+          <span class="text-xs text-slate-400">ဦးတဲ့သူယူပါ</span>
+        </div>
+
+        <div class="space-y-1.5 text-sm">
+          <div><span class="text-slate-400">ခရီးသည်:</span> <strong id="reqUserName" class="text-white"></strong> (<span id="reqUserPhone" class="text-emerald-400"></span>)</div>
+          <div><span class="text-slate-400">လာကြိုရမည့်နေရာ:</span> <strong id="reqPickup" class="text-white"></strong></div>
+          <div><span class="text-slate-400">သွားမည့်နေရာ:</span> <strong id="reqDropoff" class="text-white"></strong></div>
+          <div><span class="text-slate-400">ကားခ:</span> <strong id="reqFare" class="text-emerald-400"></strong></div>
+        </div>
+
+        <button onclick="acceptRide()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg">
+          ခရီးစဉ်လက်ခံမည် (Accept Ride)
+        </button>
+      </div>
+
+      <!-- Driver Active Trip Controls -->
+      <div id="driverActiveTripCard" class="hidden card rounded-2xl p-5 space-y-3">
+        <h3 class="text-base font-extrabold text-emerald-400">လက်ရှိခရီးစဉ်</h3>
+        <div id="driverTripDetails" class="text-sm space-y-1 text-slate-200"></div>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button onclick="markArrived()" id="arrivedBtn" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
+            ကားရောက်ပါပြီ
+          </button>
+          <button onclick="completeRide()" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">
+            ခရီးစဉ်ပြီးဆုံး
+          </button>
+        </div>
+      </div>
+
+      <div id="noRideCard" class="card rounded-2xl p-8 text-center text-sm text-slate-400">
+        လောလောဆယ် ကားခေါ်နေသူ မရှိသေးပါ...
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ---------------- STATE ----------------
+    let authRole = "user";   // 'user' | 'driver'
+    let authMode = "login";  // 'login' | 'signup'
+    let currentUser = JSON.parse(localStorage.getItem("ut_current_user") || "null");
+    let map, userMarker, driverMarker, moveInterval;
+
+    // Default Yangon coords
+    const defaultLat = 16.8409, defaultLng = 96.1735;
+
+    const getUsers = () => JSON.parse(localStorage.getItem("ut_users") || "[]");
+    const saveUsers = (arr) => localStorage.setItem("ut_users", JSON.stringify(arr));
+    const getRide = () => JSON.parse(localStorage.getItem("ut_active_ride") || "null");
+    const saveRide = (ride) => {
+      if (ride) localStorage.setItem("ut_active_ride", JSON.stringify(ride));
+      else localStorage.removeItem("ut_active_ride");
+    };
+
+    // ---------------- AUTH UI ----------------
+    function selectRole(role) {
+      authRole = role;
+      document.getElementById("roleUserBtn").className = role === "user"
+        ? "py-2 rounded-lg text-sm font-bold bg-emerald-500 text-slate-950 transition"
+        : "py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white transition";
+      document.getElementById("roleDriverBtn").className = role === "driver"
+        ? "py-2 rounded-lg text-sm font-bold bg-emerald-500 text-slate-950 transition"
+        : "py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white transition";
+      updateAuthFields();
+    }
+
+    function selectMode(mode) {
+      authMode = mode;
+      document.getElementById("modeLoginBtn").className = mode === "login"
+        ? "py-1.5 text-sm font-bold text-emerald-400 border-b-2 border-emerald-400"
+        : "py-1.5 text-sm font-bold text-slate-400 hover:text-white border-b-2 border-transparent";
+      document.getElementById("modeSignupBtn").className = mode === "signup"
+        ? "py-1.5 text-sm font-bold text-emerald-400 border-b-2 border-emerald-400"
+        : "py-1.5 text-sm font-bold text-slate-400 hover:text-white border-b-2 border-transparent";
+      updateAuthFields();
+    }
+
+    function updateAuthFields() {
+      document.getElementById("fieldName").classList.toggle("hidden", authMode !== "signup");
+      document.getElementById("fieldIdCard").classList.toggle("hidden", authRole !== "driver");
+      document.getElementById("fieldAddress").classList.toggle("hidden", !(authRole === "driver" && authMode === "signup"));
+      document.getElementById("authSubmitBtn").textContent = authMode === "login" ? "အကောင့်ဝင်မည်" : "အကောင့်သစ်ဖွင့်မည်";
+      document.getElementById("authMsg").classList.add("hidden");
+    }
+
+    function showAuthMsg(text, isErr = true) {
+      const el = document.getElementById("authMsg");
+      el.textContent = text;
+      el.className = `p-3 rounded-xl text-xs font-semibold ${isErr ? "bg-red-500/20 text-red-300 border border-red-500/30" : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"}`;
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const phone = document.getElementById("inpPhone").value.trim();
+      const password = document.getElementById("inpPass").value;
+      const name = document.getElementById("inpName").value.trim();
+      const idCard = document.getElementById("inpIdCard").value.trim();
+      const address = document.getElementById("inpAddress").value.trim();
+      const users = getUsers();
+
+      if (authMode === "signup") {
+        if (!name) return showAuthMsg("နာမည် ထည့်ပေးပါ။");
+        if (authRole === "driver" && (!idCard || !address)) {
+          return showAuthMsg("Driver များအတွက် ID ကတ်နှင့် နေထိုင်သည့်နေရာ ထည့်ပေးပါ။");
+        }
+        if (users.some(u => u.phone === phone && u.role === authRole)) {
+          return showAuthMsg("ဒီဖုန်းနံပါတ်ဖြင့် အကောင့်ရှိပြီးသား ဖြစ်ပါတယ်။");
+        }
+        const newUser = { role: authRole, name, phone, password, idCard, address };
+        users.push(newUser);
+        saveUsers(users);
+        currentUser = newUser;
+        localStorage.setItem("ut_current_user", JSON.stringify(currentUser));
+        enterApp();
+      } else {
+        const found = users.find(u =>
+          u.role === authRole &&
+          u.phone === phone &&
+          u.password === password &&
+          (authRole !== "driver" || u.idCard === idCard)
+        );
+        if (!found) {
+          return showAuthMsg(authRole === "driver"
+            ? "ဖုန်းနံပါတ်၊ Password သို့မဟုတ် ID ကတ် မှားနေပါတယ်။"
+            : "ဖုန်းနံပါတ် သို့မဟုတ် Password မှားနေပါတယ်။"
+          );
+        }
+        currentUser = found;
+        localStorage.setItem("ut_current_user", JSON.stringify(currentUser));
+        enterApp();
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem("ut_current_user");
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("topUserArea").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+    }
+
+    // ---------------- MAP ----------------
+    function initMap() {
+      if (map) {
+        setTimeout(() => map.invalidateSize(), 150);
+        return;
+      }
+      map = L.map("map").setView([defaultLat, defaultLng], 14);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap"
+      }).addTo(map);
+      userMarker = L.marker([defaultLat, defaultLng]).addTo(map).bindPopup("မိမိရှိရာနေရာ").openPopup();
+    }
+
+    function detectLocation() {
+      const inp = document.getElementById("pickupInput");
+      if (!navigator.geolocation) {
+        inp.value = "သင်္ဃန်းကျွန်းမြို့နယ်၊ ရန်ကုန်";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const { latitude, longitude } = pos.coords;
+          inp.value = `GPS: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+          if (map && userMarker) {
+            userMarker.setLatLng([latitude, longitude]);
+            map.setView([latitude, longitude], 15);
+          }
+        },
+        () => { inp.value = "သင်္ဃန်းကျွန်းမြို့နယ်၊ ရန်ကုန်"; }
+      );
+    }
+
+    // ---------------- APP INIT ----------------
+    function enterApp() {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("topUserArea").classList.remove("hidden");
+      document.getElementById("topUserArea").classList.add("flex");
+      document.getElementById("navUserName").textContent = currentUser.name;
+      document.getElementById("navUserRole").textContent = currentUser.role === "driver" ? "Driver" : "User";
+
+      document.getElementById("userView").classList.toggle("hidden", currentUser.role !== "user");
+      document.getElementById("driverView").classList.toggle("hidden", currentUser.role !== "driver");
+
+      initMap();
+      if (currentUser.role === "user") detectLocation();
+      syncRideUI();
+    }
+
+    // ---------------- RIDE LOGIC ----------------
+    function calculateFare() {
+      const [, fare] = document.getElementById("dropoffSelect").value.split("|");
+      document.getElementById("fareDisplay").textContent = `${Number(fare).toLocaleString()} MMK`;
+    }
+
+    function requestRide() {
+      const pickup = document.getElementById("pickupInput").value.trim();
+      const [dropoff, fare] = document.getElementById("dropoffSelect").value.split("|");
+      const ride = {
+        id: Date.now(),
+        status: "searching",
+        userName: currentUser.name,
+        userPhone: currentUser.phone,
+        pickup,
+        dropoff,
+        fare: Number(fare),
+        driver: null,
+        eta: 5,
+        driverLat: defaultLat + 0.012,
+        driverLng: defaultLng + 0.012
+      };
+      saveRide(ride);
+      syncRideUI();
+    }
+
+    function acceptRide() {
+      const ride = getRide();
+      if (!ride || ride.status !== "searching") return;
+      ride.status = "accepted";
+      ride.driver = {
+        name: currentUser.name,
+        phone: currentUser.phone,
+        idCard: currentUser.idCard
+      };
+      ride.eta = 5;
+      saveRide(ride);
+      syncRideUI();
+    }
+
+    function markArrived() {
+      const ride = getRide();
+      if (!ride) return;
+      ride.status = "arrived";
+      ride.eta = 0;
+      ride.driverLat = defaultLat;
+      ride.driverLng = defaultLng;
+      saveRide(ride);
+      syncRideUI();
+    }
+
+    function completeRide() {
+      saveRide(null);
+      clearInterval(moveInterval);
+      if (driverMarker && map) { map.removeLayer(driverMarker); driverMarker = null; }
+      syncRideUI();
+    }
+
+    function cancelRide() {
+      saveRide(null);
+      clearInterval(moveInterval);
+      if (driverMarker && map) { map.removeLayer(driverMarker); driverMarker = null; }
+      syncRideUI();
+    }
+
+    function syncRideUI() {
+      if (!currentUser) return;
+      const ride = getRide();
+
+      if (currentUser.role === "user") {
+        const bookingCard = document.getElementById("bookingFormCard");
+        const statusCard = document.getElementById("userRideStatusCard");
+        const driverBox = document.getElementById("driverInfoBox");
+
+        if (!ride) {
+          bookingCard.classList.remove("hidden");
+          statusCard.classList.add("hidden");
+          return;
+        }
+
+        bookingCard.classList.add("hidden");
+        statusCard.classList.remove("hidden");
+
+        if (ride.status === "searching") {
+          document.getElementById("statusDot").className = "w-3.5 h-3.5 rounded-full bg-amber-400 pulse-ring";
+          document.getElementById("rideStatusTitle").textContent = "အနီးတစ်ဝိုက်ရှိ ကားတစ်စီးကို ခေါ်ပေးနေပါသည်";
+          document.getElementById("rideStatusSub").textContent = "ကျေးဇူးပြု၍ ခဏစောင့်ပေးပါ...";
+          driverBox.classList.add("hidden");
+        } else if (ride.status === "accepted") {
+          document.getElementById("statusDot").className = "w-3.5 h-3.5 rounded-full bg-emerald-400 pulse-ring";
+          document.getElementById("rideStatusTitle").textContent = "ကားလာနေပါပြီ!";
+          document.getElementById("rideStatusSub").textContent = `ခန့်မှန်း ${ride.eta} မိနစ်အတွင်း ရောက်ရှိပါမည်`;
+          driverBox.classList.remove("hidden");
+          document.getElementById("assignedDriverName").textContent = ride.driver.name;
+          document.getElementById("assignedDriverPhone").textContent = ride.driver.phone;
+          document.getElementById("assignedDriverId").textContent = ride.driver.idCard;
+          document.getElementById("assignedDriverEta").textContent = `${ride.eta} မိနစ်`;
+          updateDriverMarker(ride);
+        } else if (ride.status === "arrived") {
+          document.getElementById("statusDot").className = "w-3.5 h-3.5 rounded-full bg-emerald-500";
+          document.getElementById("rideStatusTitle").textContent = "ကားရောက်ပါပြီ!";
+          document.getElementById("rideStatusSub").textContent = "Driver က မိမိရှိရာနေရာသို့ ရောက်ရှိနေပါပြီ။";
+          driverBox.classList.remove("hidden");
+          document.getElementById("assignedDriverEta").textContent = "ရောက်ရှိပြီး";
+          updateDriverMarker(ride);
+        }
+      } else {
+        const incoming = document.getElementById("incomingRideCard");
+        const active = document.getElementById("driverActiveTripCard");
+        const empty = document.getElementById("noRideCard");
+
+        if (!ride) {
+          incoming.classList.add("hidden");
+          active.classList.add("hidden");
+          empty.classList.remove("hidden");
+          return;
+        }
+
+        if (ride.status === "searching") {
+          incoming.classList.remove("hidden");
+          active.classList.add("hidden");
+          empty.classList.add("hidden");
+          document.getElementById("reqUserName").textContent = ride.userName;
+          document.getElementById("reqUserPhone").textContent = ride.userPhone;
+          document.getElementById("reqPickup").textContent = ride.pickup;
+          document.getElementById("reqDropoff").textContent = ride.dropoff;
+          document.getElementById("reqFare").textContent = `${ride.fare.toLocaleString()} MMK`;
+        } else if (ride.driver && ride.driver.phone === currentUser.phone) {
+          incoming.classList.add("hidden");
+          active.classList.remove("hidden");
+          empty.classList.add("hidden");
+          document.getElementById("driverTripDetails").innerHTML = `
+            <div>ခရီးသည်: <strong>${ride.userName}</strong> (${ride.userPhone})</div>
+            <div>လာကြိုရန်: ${ride.pickup}</div>
+            <div>ပို့ရန်: ${ride.dropoff}</div>
+            <div>ကားခ: <strong class="text-emerald-400">${ride.fare.toLocaleString()} MMK</strong></div>
+            <div>အခြေအနေ: <strong>${ride.status === 'arrived' ? 'ကားရောက်ပါပြီ' : 'ခရီးသည်ဆီ သွားနေသည်'}</strong></div>
+          `;
+        } else {
+          incoming.classList.add("hidden");
+          active.classList.add("hidden");
+          empty.classList.remove("hidden");
+        }
+      }
+    }
+
+    function updateDriverMarker(ride) {
+      if (!map) return;
+      if (!driverMarker) {
+        driverMarker = L.marker([ride.driverLat, ride.driverLng]).addTo(map).bindPopup("Driver လာနေသည်");
+      } else {
+        driverMarker.setLatLng([ride.driverLat, ride.driverLng]);
+      }
+    }
+
+    // Real-time cross-tab sync
+    window.addEventListener("storage", (e) => {
+      if (e.key === "ut_active_ride") syncRideUI();
+    });
+
+    if (currentUser) enterApp();
+  </script>
+</body>
+</html>
