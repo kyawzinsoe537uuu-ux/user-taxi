@@ -15,7 +15,7 @@
       color: #f8fafc;
     }
     #map {
-      height: 280px;
+      height: 270px;
       border-radius: 1rem;
       z-index: 1;
     }
@@ -50,7 +50,7 @@
       <div id="topUserArea" class="hidden items-center gap-2.5">
         <div class="text-right leading-tight">
           <div id="navUserName" class="text-xs font-bold text-white"></div>
-          <div id="navUserRole" class="text-[10px] font-semibold text-emerald-400 uppercase"></div>
+          <div id="navUserRole" class="text-[10px] font-bold text-emerald-400 uppercase"></div>
         </div>
         <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-xs font-bold">
           ထွက်မည်
@@ -93,7 +93,7 @@
       <form id="authForm" onsubmit="handleAuth(event)" class="space-y-3.5">
         <div id="fieldName" class="hidden">
           <label class="block text-xs text-slate-300 mb-1">နာမည်</label>
-          <input id="inpName" type="text" placeholder="ဥပမာ - ကျော်ဇင်စိုး" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+          <input id="inpName" type="text" placeholder="နာမည်ထည့်ပါ" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
         </div>
 
         <div>
@@ -109,13 +109,37 @@
         <!-- Driver Only: ID Card -->
         <div id="fieldIdCard" class="hidden">
           <label class="block text-xs text-slate-300 mb-1">ID ကတ် / မှတ်ပုံတင်နံပါတ်</label>
-          <input id="inpIdCard" type="text" placeholder="ဥပမာ - ၁၂/သဃက(နိုင်)၁၂၃၄၅၆" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+          <input id="inpIdCard" type="text" placeholder="ID ကတ်နံပါတ်ထည့်ပါ" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
         </div>
 
-        <!-- Driver Signup Only: Address -->
-        <div id="fieldAddress" class="hidden">
-          <label class="block text-xs text-slate-300 mb-1">မိမိနေထိုင်သည့်နေရာ</label>
-          <input id="inpAddress" type="text" placeholder="ဥပမာ - သင်္ဃန်းကျွန်းမြို့နယ်၊ ရန်ကုန်" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+        <!-- Driver Signup Only: Address, Car Type, Driver Photo, Car Photo -->
+        <div id="fieldDriverExtra" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">မိမိနေထိုင်သည့်နေရာ</label>
+            <input id="inpAddress" type="text" placeholder="နေထိုင်သည့်နေရာထည့်ပါ" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">ကားအမျိုးအစား</label>
+            <input id="inpCarType" type="text" placeholder="ဥပမာ - Toyota Fielder / Honda Fit / Probox" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">မိမိပုံ</label>
+              <input id="inpDriverPhoto" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-emerald-500 file:text-slate-950 file:font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">မိမိကားပုံ</label>
+              <input id="inpCarPhoto" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-blue-500 file:text-white file:font-bold" />
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 space-y-1">
+            <div class="font-extrabold text-amber-300">Driver လစဉ်ကြေး — ၁ လ ၁၀,၀၀၀ ကျပ် (10,000 Ks)</div>
+            <div>KPay Phone: <strong class="text-white">09880163068</strong></div>
+            <div>KPay Name: <strong class="text-white">Kyaw Zin Soe</strong></div>
+          </div>
         </div>
 
         <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg">
@@ -134,33 +158,21 @@
 
     <!-- USER VIEW -->
     <div id="userView" class="hidden space-y-4">
-      <!-- Booking Form -->
       <div id="bookingFormCard" class="card rounded-2xl p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-extrabold text-white">ကားခေါ်ရန်</h2>
-          <button onclick="detectLocation()" class="text-xs text-emerald-400 hover:underline font-semibold">📍 နေရာပြန်ရှာရန်</button>
+          <button onclick="detectLocation()" class="text-xs text-emerald-400 hover:underline font-semibold">📍 တည်ရှိရာပြန်ရှာရန်</button>
         </div>
 
         <div class="space-y-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">မိမိရှိရာနေရာ (Auto)</label>
+            <label class="block text-xs text-slate-400 mb-1">မိမိတည်ရှိရာ (Auto)</label>
             <input id="pickupInput" type="text" value="သင်္ဃန်းကျွန်းမြို့နယ်၊ ရန်ကုန်" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-emerald-400 font-semibold text-sm" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">မိမိသွားမည့်နေရာ</label>
-            <select id="dropoffSelect" onchange="calculateFare()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm">
-              <option value="ဆူးလေ၊ ကျောက်တံတား|4500">ဆူးလေ၊ ကျောက်တံတား (4,500 MMK)</option>
-              <option value="မြန်မာပလာဇာ၊ ဗဟန်း|3500">မြန်မာပလာဇာ၊ ဗဟန်း (3,500 MMK)</option>
-              <option value="လှည်းတန်းစင်တာ၊ ကမာရွတ်|5000">လှည်းတန်းစင်တာ၊ ကမာရွတ် (5,000 MMK)</option>
-              <option value="ရန်ကုန်လေဆိပ် (မင်္ဂလာဒုံ)|8500">ရန်ကုန်လေဆိပ်၊ မင်္ဂလာဒုံ (8,500 MMK)</option>
-              <option value="သာကေတ Capital|4000">သာကေတ Capital (4,000 MMK)</option>
-            </select>
+            <input id="dropoffInput" type="text" placeholder="သွားမည့်နေရာ ရိုက်ထည့်ပါ" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
           </div>
-        </div>
-
-        <div class="flex items-center justify-between p-3 rounded-xl bg-[#0b1120] border border-slate-800">
-          <span class="text-xs text-slate-400">ခန့်မှန်းကားခ</span>
-          <span id="fareDisplay" class="text-base font-extrabold text-emerald-400">4,500 MMK</span>
         </div>
 
         <button onclick="requestRide()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
@@ -178,9 +190,21 @@
           </div>
         </div>
 
-        <div id="driverInfoBox" class="hidden p-4 rounded-xl bg-[#0b1120] border border-slate-700 space-y-2 text-sm">
+        <div id="driverInfoBox" class="hidden p-4 rounded-xl bg-[#0b1120] border border-slate-700 space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="text-[11px] text-slate-400 mb-1">ကားသမားပုံ</div>
+              <img id="assignedDriverPhoto" src="" alt="Driver" class="w-24 h-24 object-cover rounded-xl border border-slate-700 bg-slate-900" />
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400 mb-1">ကားပုံ</div>
+              <img id="assignedCarPhoto" src="" alt="Car" class="w-28 h-24 object-cover rounded-xl border border-slate-700 bg-slate-900" />
+            </div>
+          </div>
+
           <div class="flex justify-between"><span class="text-slate-400">ကားသမားအမည်:</span><strong id="assignedDriverName" class="text-white"></strong></div>
           <div class="flex justify-between"><span class="text-slate-400">ဖုန်းနံပါတ်:</span><strong id="assignedDriverPhone" class="text-emerald-400"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-400">ကားအမျိုးအစား:</span><strong id="assignedCarType" class="text-blue-300"></strong></div>
           <div class="flex justify-between"><span class="text-slate-400">ID ကတ်:</span><strong id="assignedDriverId" class="text-slate-200"></strong></div>
           <div class="flex justify-between"><span class="text-slate-400">ရောက်ရှိမည့်အချိန် (ETA):</span><strong id="assignedDriverEta" class="text-amber-400"></strong></div>
         </div>
@@ -193,12 +217,14 @@
 
     <!-- DRIVER VIEW -->
     <div id="driverView" class="hidden space-y-4">
-      <div class="card rounded-2xl p-5 flex items-center justify-between">
+      <div class="card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-extrabold text-white">Driver အခြေအနေ</h2>
           <p id="driverStatusText" class="text-xs text-emerald-400 font-semibold">အွန်လိုင်း (အနီးအနားကားခေါ်မှုများ စောင့်နေသည်...)</p>
         </div>
-        <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold border border-emerald-500/30">ONLINE</span>
+        <div class="text-xs bg-[#0b1120] border border-amber-500/30 rounded-xl px-3 py-2 text-amber-200">
+          လစဉ်ကြေး: <strong class="text-amber-300">10,000 Ks / 1 လ</strong> • KPay: <strong>09880163068</strong> (Kyaw Zin Soe)
+        </div>
       </div>
 
       <!-- Incoming Request Alert (First-come First-served) -->
@@ -210,9 +236,8 @@
 
         <div class="space-y-1.5 text-sm">
           <div><span class="text-slate-400">ခရီးသည်:</span> <strong id="reqUserName" class="text-white"></strong> (<span id="reqUserPhone" class="text-emerald-400"></span>)</div>
-          <div><span class="text-slate-400">လာကြိုရမည့်နေရာ:</span> <strong id="reqPickup" class="text-white"></strong></div>
+          <div><span class="text-slate-400">မိမိတည်ရှိရာ (ခရီးသည်):</span> <strong id="reqPickup" class="text-white"></strong></div>
           <div><span class="text-slate-400">သွားမည့်နေရာ:</span> <strong id="reqDropoff" class="text-white"></strong></div>
-          <div><span class="text-slate-400">ကားခ:</span> <strong id="reqFare" class="text-emerald-400"></strong></div>
         </div>
 
         <button onclick="acceptRide()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg">
@@ -237,18 +262,31 @@
       <div id="noRideCard" class="card rounded-2xl p-8 text-center text-sm text-slate-400">
         လောလောဆယ် ကားခေါ်နေသူ မရှိသေးပါ...
       </div>
+
+      <!-- OWNER PANEL (Shown ONLY when logged in with Owner phone 09880163068) -->
+      <div id="ownerPanel" class="hidden card rounded-2xl p-5 border-2 border-amber-400/60 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-amber-300">OWNER စီမံခန့်ခွဲမှု (09880163068)</h3>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">OWNER</span>
+        </div>
+        <p class="text-xs text-slate-300">
+          Driver လစဉ်ကြေး — <strong>၁ လ ၁၀,၀၀၀ ကျပ် (10,000 Ks)</strong> | KPay: <strong>09880163068</strong> (Kyaw Zin Soe)
+        </p>
+        <div id="ownerDriversList" class="space-y-2 text-xs"></div>
+      </div>
     </div>
   </section>
 
   <script>
-    // ---------------- STATE ----------------
-    let authRole = "user";   // 'user' | 'driver'
-    let authMode = "login";  // 'login' | 'signup'
-    let currentUser = JSON.parse(localStorage.getItem("ut_current_user") || "null");
-    let map, userMarker, driverMarker, moveInterval;
-
-    // Default Yangon coords
+    const OWNER_PHONE = "09880163068";
     const defaultLat = 16.8409, defaultLng = 96.1735;
+    const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><rect width='120' height='120' rx='16' fill='%231e293b'/><circle cx='60' cy='46' r='20' fill='%2310b981'/><path d='M25 102c4-20 20-30 35-30s31 10 35 30' fill='%2310b981'/></svg>";
+    const defaultCarImg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='120' viewBox='0 0 140 120'><rect width='140' height='120' rx='16' fill='%231e293b'/><rect x='22' y='56' width='96' height='26' rx='8' fill='%233b82f6'/><path d='M36 56l10-18h48l10 18z' fill='%2360a5fa'/><circle cx='44' cy='84' r='10' fill='%230f172a'/><circle cx='96' cy='84' r='10' fill='%230f172a'/></svg>";
+
+    let authRole = "user";
+    let authMode = "login";
+    let currentUser = JSON.parse(localStorage.getItem("ut_current_user") || "null");
+    let map, userMarker, driverMarker;
 
     const getUsers = () => JSON.parse(localStorage.getItem("ut_users") || "[]");
     const saveUsers = (arr) => localStorage.setItem("ut_users", JSON.stringify(arr));
@@ -258,7 +296,21 @@
       else localStorage.removeItem("ut_active_ride");
     };
 
-    // ---------------- AUTH UI ----------------
+    function isOwner(user) {
+      return user && user.phone === OWNER_PHONE;
+    }
+
+    function readFileAsDataURL(input) {
+      return new Promise((resolve) => {
+        const file = input && input.files && input.files[0];
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
     function selectRole(role) {
       authRole = role;
       document.getElementById("roleUserBtn").className = role === "user"
@@ -284,7 +336,7 @@
     function updateAuthFields() {
       document.getElementById("fieldName").classList.toggle("hidden", authMode !== "signup");
       document.getElementById("fieldIdCard").classList.toggle("hidden", authRole !== "driver");
-      document.getElementById("fieldAddress").classList.toggle("hidden", !(authRole === "driver" && authMode === "signup"));
+      document.getElementById("fieldDriverExtra").classList.toggle("hidden", !(authRole === "driver" && authMode === "signup"));
       document.getElementById("authSubmitBtn").textContent = authMode === "login" ? "အကောင့်ဝင်မည်" : "အကောင့်သစ်ဖွင့်မည်";
       document.getElementById("authMsg").classList.add("hidden");
     }
@@ -295,24 +347,41 @@
       el.className = `p-3 rounded-xl text-xs font-semibold ${isErr ? "bg-red-500/20 text-red-300 border border-red-500/30" : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"}`;
     }
 
-    function handleAuth(e) {
+    async function handleAuth(e) {
       e.preventDefault();
       const phone = document.getElementById("inpPhone").value.trim();
       const password = document.getElementById("inpPass").value;
       const name = document.getElementById("inpName").value.trim();
       const idCard = document.getElementById("inpIdCard").value.trim();
       const address = document.getElementById("inpAddress").value.trim();
+      const carType = document.getElementById("inpCarType").value.trim();
       const users = getUsers();
 
       if (authMode === "signup") {
         if (!name) return showAuthMsg("နာမည် ထည့်ပေးပါ။");
-        if (authRole === "driver" && (!idCard || !address)) {
-          return showAuthMsg("Driver များအတွက် ID ကတ်နှင့် နေထိုင်သည့်နေရာ ထည့်ပေးပါ။");
+        if (authRole === "driver") {
+          if (!idCard || !address || !carType) {
+            return showAuthMsg("Driver အတွက် ID ကတ်၊ နေထိုင်သည့်နေရာနှင့် ကားအမျိုးအစား ထည့်ပေးပါ။");
+          }
         }
         if (users.some(u => u.phone === phone && u.role === authRole)) {
           return showAuthMsg("ဒီဖုန်းနံပါတ်ဖြင့် အကောင့်ရှိပြီးသား ဖြစ်ပါတယ်။");
         }
-        const newUser = { role: authRole, name, phone, password, idCard, address };
+        const driverPhoto = authRole === "driver" ? ((await readFileAsDataURL(document.getElementById("inpDriverPhoto"))) || defaultAvatar) : null;
+        const carPhoto = authRole === "driver" ? ((await readFileAsDataURL(document.getElementById("inpCarPhoto"))) || defaultCarImg) : null;
+
+        const newUser = {
+          role: authRole,
+          name,
+          phone,
+          password,
+          idCard,
+          address,
+          carType,
+          driverPhoto,
+          carPhoto,
+          monthlyFeePaid: false
+        };
         users.push(newUser);
         saveUsers(users);
         currentUser = newUser;
@@ -345,7 +414,6 @@
       document.getElementById("authScreen").classList.remove("hidden");
     }
 
-    // ---------------- MAP ----------------
     function initMap() {
       if (map) {
         setTimeout(() => map.invalidateSize(), 150);
@@ -355,7 +423,7 @@
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "© OpenStreetMap"
       }).addTo(map);
-      userMarker = L.marker([defaultLat, defaultLng]).addTo(map).bindPopup("မိမိရှိရာနေရာ").openPopup();
+      userMarker = L.marker([defaultLat, defaultLng]).addTo(map).bindPopup("မိမိတည်ရှိရာ").openPopup();
     }
 
     function detectLocation() {
@@ -377,32 +445,66 @@
       );
     }
 
-    // ---------------- APP INIT ----------------
     function enterApp() {
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("appScreen").classList.remove("hidden");
       document.getElementById("topUserArea").classList.remove("hidden");
       document.getElementById("topUserArea").classList.add("flex");
       document.getElementById("navUserName").textContent = currentUser.name;
-      document.getElementById("navUserRole").textContent = currentUser.role === "driver" ? "Driver" : "User";
+      document.getElementById("navUserRole").textContent = isOwner(currentUser)
+        ? "OWNER"
+        : (currentUser.role === "driver" ? "Driver" : "User");
 
       document.getElementById("userView").classList.toggle("hidden", currentUser.role !== "user");
       document.getElementById("driverView").classList.toggle("hidden", currentUser.role !== "driver");
+      document.getElementById("ownerPanel").classList.toggle("hidden", !(currentUser.role === "driver" && isOwner(currentUser)));
 
       initMap();
       if (currentUser.role === "user") detectLocation();
+      if (currentUser.role === "driver" && isOwner(currentUser)) renderOwnerDrivers();
       syncRideUI();
     }
 
-    // ---------------- RIDE LOGIC ----------------
-    function calculateFare() {
-      const [, fare] = document.getElementById("dropoffSelect").value.split("|");
-      document.getElementById("fareDisplay").textContent = `${Number(fare).toLocaleString()} MMK`;
+    function renderOwnerDrivers() {
+      const drivers = getUsers().filter(u => u.role === "driver");
+      const list = document.getElementById("ownerDriversList");
+      if (drivers.length === 0) {
+        list.innerHTML = `<div class="text-slate-400">Driver အကောင့် မရှိသေးပါ။</div>`;
+        return;
+      }
+      list.innerHTML = drivers.map((d, idx) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#0b1120] border border-slate-800">
+          <div>
+            <strong class="text-white">${d.name}</strong> (${d.phone}) • <span class="text-blue-300">${d.carType || "-"}</span>
+          </div>
+          <button onclick="toggleFeePaid(${idx})" class="px-2.5 py-1 rounded-lg font-bold ${d.monthlyFeePaid ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+            ${d.monthlyFeePaid ? '10,000 Ks ပေးပြီး' : '10,000 Ks မပေးရသေး'}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function toggleFeePaid(driverIdx) {
+      const users = getUsers();
+      let dCount = -1;
+      for (let i = 0; i < users.length; i++) {
+        if (users[i].role === "driver") {
+          dCount++;
+          if (dCount === driverIdx) {
+            users[i].monthlyFeePaid = !users[i].monthlyFeePaid;
+            break;
+          }
+        }
+      }
+      saveUsers(users);
+      renderOwnerDrivers();
     }
 
     function requestRide() {
       const pickup = document.getElementById("pickupInput").value.trim();
-      const [dropoff, fare] = document.getElementById("dropoffSelect").value.split("|");
+      const dropoff = document.getElementById("dropoffInput").value.trim();
+      if (!dropoff) return alert("မိမိသွားမည့်နေရာ ထည့်ပေးပါ။");
+
       const ride = {
         id: Date.now(),
         status: "searching",
@@ -410,7 +512,6 @@
         userPhone: currentUser.phone,
         pickup,
         dropoff,
-        fare: Number(fare),
         driver: null,
         eta: 5,
         driverLat: defaultLat + 0.012,
@@ -427,7 +528,10 @@
       ride.driver = {
         name: currentUser.name,
         phone: currentUser.phone,
-        idCard: currentUser.idCard
+        idCard: currentUser.idCard,
+        carType: currentUser.carType || "Taxi",
+        driverPhoto: currentUser.driverPhoto || defaultAvatar,
+        carPhoto: currentUser.carPhoto || defaultCarImg
       };
       ride.eta = 5;
       saveRide(ride);
@@ -447,14 +551,12 @@
 
     function completeRide() {
       saveRide(null);
-      clearInterval(moveInterval);
       if (driverMarker && map) { map.removeLayer(driverMarker); driverMarker = null; }
       syncRideUI();
     }
 
     function cancelRide() {
       saveRide(null);
-      clearInterval(moveInterval);
       if (driverMarker && map) { map.removeLayer(driverMarker); driverMarker = null; }
       syncRideUI();
     }
@@ -480,23 +582,20 @@
         if (ride.status === "searching") {
           document.getElementById("statusDot").className = "w-3.5 h-3.5 rounded-full bg-amber-400 pulse-ring";
           document.getElementById("rideStatusTitle").textContent = "အနီးတစ်ဝိုက်ရှိ ကားတစ်စီးကို ခေါ်ပေးနေပါသည်";
-          document.getElementById("rideStatusSub").textContent = "ကျေးဇူးပြု၍ ခဏစောင့်ပေးပါ...";
+          document.getElementById("rideStatusSub").textContent = "စောင့်ပေးပါ...";
           driverBox.classList.add("hidden");
         } else if (ride.status === "accepted") {
           document.getElementById("statusDot").className = "w-3.5 h-3.5 rounded-full bg-emerald-400 pulse-ring";
-          document.getElementById("rideStatusTitle").textContent = "ကားလာနေပါပြီ!";
-          document.getElementById("rideStatusSub").textContent = `ခန့်မှန်း ${ride.eta} မိနစ်အတွင်း ရောက်ရှိပါမည်`;
-          driverBox.classList.remove("hidden");
-          document.getElementById("assignedDriverName").textContent = ride.driver.name;
-          document.getElementById("assignedDriverPhone").textContent = ride.driver.phone;
-          document.getElementById("assignedDriverId").textContent = ride.driver.idCard;
+          document.getElementById("rideStatusTitle").textContent = "ကားလာနေပါပြီ";
+          document.getElementById("rideStatusSub").textContent = `${ride.eta} မိနစ်ဆို ရောက်ပါမည်`;
+          fillDriverDetails(ride);
           document.getElementById("assignedDriverEta").textContent = `${ride.eta} မိနစ်`;
           updateDriverMarker(ride);
         } else if (ride.status === "arrived") {
           document.getElementById("statusDot").className = "w-3.5 h-3.5 rounded-full bg-emerald-500";
-          document.getElementById("rideStatusTitle").textContent = "ကားရောက်ပါပြီ!";
-          document.getElementById("rideStatusSub").textContent = "Driver က မိမိရှိရာနေရာသို့ ရောက်ရှိနေပါပြီ။";
-          driverBox.classList.remove("hidden");
+          document.getElementById("rideStatusTitle").textContent = "ကားရောက်ပါပြီ";
+          document.getElementById("rideStatusSub").textContent = "Driver က မိမိတည်ရှိရာသို့ ရောက်ရှိနေပါပြီ။";
+          fillDriverDetails(ride);
           document.getElementById("assignedDriverEta").textContent = "ရောက်ရှိပြီး";
           updateDriverMarker(ride);
         }
@@ -520,17 +619,15 @@
           document.getElementById("reqUserPhone").textContent = ride.userPhone;
           document.getElementById("reqPickup").textContent = ride.pickup;
           document.getElementById("reqDropoff").textContent = ride.dropoff;
-          document.getElementById("reqFare").textContent = `${ride.fare.toLocaleString()} MMK`;
         } else if (ride.driver && ride.driver.phone === currentUser.phone) {
           incoming.classList.add("hidden");
           active.classList.remove("hidden");
           empty.classList.add("hidden");
           document.getElementById("driverTripDetails").innerHTML = `
             <div>ခရီးသည်: <strong>${ride.userName}</strong> (${ride.userPhone})</div>
-            <div>လာကြိုရန်: ${ride.pickup}</div>
-            <div>ပို့ရန်: ${ride.dropoff}</div>
-            <div>ကားခ: <strong class="text-emerald-400">${ride.fare.toLocaleString()} MMK</strong></div>
-            <div>အခြေအနေ: <strong>${ride.status === 'arrived' ? 'ကားရောက်ပါပြီ' : 'ခရီးသည်ဆီ သွားနေသည်'}</strong></div>
+            <div>မိမိတည်ရှိရာ (ခရီးသည်): ${ride.pickup}</div>
+            <div>သွားမည့်နေရာ: ${ride.dropoff}</div>
+            <div>အခြေအနေ: <strong>${ride.status === 'arrived' ? 'ကားရောက်ပါပြီ' : 'ကားလာနေပါပြီ'}</strong></div>
           `;
         } else {
           incoming.classList.add("hidden");
@@ -540,18 +637,30 @@
       }
     }
 
+    function fillDriverDetails(ride) {
+      document.getElementById("driverInfoBox").classList.remove("hidden");
+      document.getElementById("assignedDriverPhoto").src = ride.driver.driverPhoto || defaultAvatar;
+      document.getElementById("assignedCarPhoto").src = ride.driver.carPhoto || defaultCarImg;
+      document.getElementById("assignedDriverName").textContent = ride.driver.name;
+      document.getElementById("assignedDriverPhone").textContent = ride.driver.phone;
+      document.getElementById("assignedCarType").textContent = ride.driver.carType;
+      document.getElementById("assignedDriverId").textContent = ride.driver.idCard;
+    }
+
     function updateDriverMarker(ride) {
       if (!map) return;
       if (!driverMarker) {
-        driverMarker = L.marker([ride.driverLat, ride.driverLng]).addTo(map).bindPopup("Driver လာနေသည်");
+        driverMarker = L.marker([ride.driverLat, ride.driverLng]).addTo(map).bindPopup("Driver");
       } else {
         driverMarker.setLatLng([ride.driverLat, ride.driverLng]);
       }
     }
 
-    // Real-time cross-tab sync
     window.addEventListener("storage", (e) => {
-      if (e.key === "ut_active_ride") syncRideUI();
+      if (e.key === "ut_active_ride" || e.key === "ut_users") {
+        syncRideUI();
+        if (currentUser && currentUser.role === "driver" && isOwner(currentUser)) renderOwnerDrivers();
+      }
     });
 
     if (currentUser) enterApp();
