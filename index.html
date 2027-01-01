@@ -218,7 +218,7 @@
           </div>
         </div>
 
-        <!-- Route-Based Fare Box (Hidden until destination is entered) -->
+        <!-- Route-Based Fare Box -->
         <div id="farePreviewBox" class="hidden bg-amber-400/10 border-2 border-amber-400 rounded-2xl p-4 flex items-center justify-between">
           <div>
             <div class="text-sm font-extrabold text-white">Taxi (ဘယ်ကားမဆို ဈေးတူ)</div>
@@ -595,18 +595,40 @@
       routeDebounceTimer = setTimeout(() => recalculateFares(true), 450);
     }
 
+    async function geocodeYangonPlace(queryText) {
+      const candidates = [
+        `${queryText}, Yangon, Myanmar`,
+        `${queryText.replace(/^\d+\s+/, "")}, Yangon, Myanmar`,
+        `${queryText}, Myanmar`
+      ];
+
+      for (const q of candidates) {
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
+          const res = await fetch(url, { headers: { "Accept": "application/json" } });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            return {
+              lat: parseFloat(data[0].lat),
+              lng: parseFloat(data[0].lon)
+            };
+          }
+        } catch (_) {
+          // try next candidate
+        }
+      }
+      return null;
+    }
+
     async function fetchRealOsrmRoute(startLatLng, dropoffText) {
       try {
-        const query = encodeURIComponent(`${dropoffText}, Yangon, Myanmar`);
-        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`);
-        const geoData = await geoRes.json();
-        if (!geoData || geoData.length === 0) return null;
+        const dest = await geocodeYangonPlace(dropoffText);
+        if (!dest) return null;
 
-        const dLat = parseFloat(geoData[0].lat);
-        const dLng = parseFloat(geoData[0].lon);
-
-        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${startLatLng.lng},${startLatLng.lat};${dLng},${dLat}?overview=full&geometries=geojson`;
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${startLatLng.lng},${startLatLng.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson`;
         const routeRes = await fetch(osrmUrl);
+        if (!routeRes.ok) return null;
         const routeData = await routeRes.json();
         if (!routeData || !routeData.routes || routeData.routes.length === 0) return null;
 
@@ -614,8 +636,8 @@
         const coords = best.geometry.coordinates.map(c => [c[1], c[0]]);
         return {
           distanceKm: Number((best.distance / 1000).toFixed(1)),
-          dLat,
-          dLng,
+          dLat: dest.lat,
+          dLng: dest.lng,
           coords,
           isReal: true
         };
