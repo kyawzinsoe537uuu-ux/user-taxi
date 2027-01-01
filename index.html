@@ -121,33 +121,48 @@
           <input id="inpIdCard" type="text" placeholder="ID ကတ်နံပါတ်ထည့်ပါ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#00B14F] focus:bg-white" />
         </div>
 
-        <!-- Driver Signup Only: Address, Car Type, Driver Photo, Car Photo -->
+        <!-- Driver Signup Only: Face, NRC Photo, Car Number, Address, Car Type, Car Photo, KPay QR -->
         <div id="fieldDriverExtra" class="hidden space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">မိမိနေထိုင်သည့်နေရာ</label>
             <input id="inpAddress" type="text" placeholder="နေထိုင်သည့်နေရာထည့်ပါ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#00B14F] focus:bg-white" />
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ကားအမျိုးအစား</label>
-            <input id="inpCarType" type="text" placeholder="ကားအမျိုးအစားထည့်ပါ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#00B14F] focus:bg-white" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ကားအမျိုးအစား</label>
+              <input id="inpCarType" type="text" placeholder="ကားအမျိုးအစားထည့်ပါ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#00B14F] focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">မိမိကားနံပါတ်</label>
+              <input id="inpCarPlate" type="text" placeholder="ဥပမာ - YGN-12 / 3A-1234" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-[#00B14F] focus:bg-white" />
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">မိမိပုံ</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">မိမိမျက်နှာပုံ ထည့်ရန်</label>
               <input id="inpDriverPhoto" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-[#00B14F] file:text-white file:font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">မိမိကားပုံ</label>
-              <input id="inpCarPhoto" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">မိမိမှတ်ပုံတင်ပုံ ထည့်ရန်</label>
+              <input id="inpNrcPhoto" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-amber-500 file:text-white file:font-bold" />
             </div>
           </div>
 
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
-            <div class="font-extrabold text-amber-800">Driver လစဉ်ကြေး — ၁ လ ၁၀,၀၀၀ ကျပ် (10,000 Ks)</div>
-            <div>KPay Phone: <strong class="text-slate-900">09880163068</strong></div>
-            <div>KPay Name: <strong class="text-slate-900">Kyaw Zin Soe</strong></div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">မိမိကားပုံ ထည့်ရန်</label>
+            <input id="inpCarPhoto" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-bold" />
+          </div>
+
+          <!-- KPay QR + Name + Phone -->
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-2">
+            <div class="text-xs font-extrabold text-amber-800">Driver လစဉ်ကြေး — ၁ လ ၁၀,၀၀၀ ကျပ် (10,000 Ks)</div>
+            <img id="signupKpayQrImg" src="" alt="KPay QR" class="w-40 h-40 object-contain mx-auto rounded-xl border border-amber-200 bg-white p-1" />
+            <div class="text-xs text-amber-900 space-y-0.5 pt-1">
+              <div>KPay Name: <strong id="signupKpayName" class="text-slate-900">Kyaw Zin Soe</strong></div>
+              <div>KPay Phone: <strong id="signupKpayPhone" class="text-slate-900">09880163068</strong></div>
+            </div>
           </div>
         </div>
 
@@ -161,7 +176,7 @@
   <!-- DASHBOARD -->
   <section id="appScreen" class="hidden max-w-5xl w-full mx-auto px-4 py-4 space-y-4 flex-1 pb-24">
     <!-- Live Map Card -->
-    <div class="bg-white border border-slate-200 rounded-3xl p-2 grab-shadow relative overflow-hidden">
+    <div id="mapCard" class="bg-white border border-slate-200 rounded-3xl p-2 grab-shadow relative overflow-hidden">
       <div id="map"></div>
       <button onclick="detectLocation()" class="absolute bottom-4 right-4 z-[400] px-3 py-1.5 rounded-full bg-white text-[#008A3E] border border-slate-200 shadow-md font-bold text-xs flex items-center gap-1.5 hover:bg-emerald-50">
         <span>📍</span> တည်ရှိရာပြန်ရှာရန်
@@ -240,7 +255,7 @@
           <div class="flex justify-between"><span class="text-slate-500">ကားသမားအမည်:</span><strong id="assignedDriverName" class="text-slate-900"></strong></div>
           <div class="flex justify-between"><span class="text-slate-500">ဖုန်းနံပါတ်:</span><strong id="assignedDriverPhone" class="text-[#008A3E]"></strong></div>
           <div class="flex justify-between"><span class="text-slate-500">ကားအမျိုးအစား:</span><strong id="assignedCarType" class="text-blue-700"></strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">ID ကတ်:</span><strong id="assignedDriverId" class="text-slate-800"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">ကားနံပါတ်:</span><strong id="assignedCarPlate" class="text-slate-900"></strong></div>
           <div class="flex justify-between"><span class="text-slate-500">လမ်းကြောင်းကျသင့်ငွေ:</span><strong id="assignedFare" class="text-[#008A3E]"></strong></div>
           <div class="flex justify-between"><span class="text-slate-500">ရောက်ရှိမည့်အချိန် (ETA):</span><strong id="assignedDriverEta" class="text-amber-600"></strong></div>
         </div>
@@ -268,7 +283,7 @@
           <p id="driverStatusText" class="text-xs text-[#008A3E] font-bold">● အွန်လိုင်း (အနီးအနားကားခေါ်မှုများ စောင့်နေသည်...)</p>
         </div>
         <div class="text-xs bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-amber-900">
-          လစဉ်ကြေး: <strong class="text-amber-800">10,000 Ks / 1 လ</strong> • KPay: <strong>09880163068</strong> (Kyaw Zin Soe)
+          လစဉ်ကြေး: <strong class="text-amber-800">10,000 Ks / 1 လ</strong> • KPay: <strong id="driverBannerKpayPhone">09880163068</strong> (<span id="driverBannerKpayName">Kyaw Zin Soe</span>)
         </div>
       </div>
 
@@ -317,22 +332,53 @@
         </div>
         <div id="driverHistoryList" class="space-y-2 text-xs text-slate-600"></div>
       </div>
+    </div>
 
-      <!-- OWNER PANEL: Driver Management (Edit / Delete / Search) -->
-      <div id="ownerPanel" class="hidden bg-white rounded-3xl p-5 border-2 border-amber-400 grab-shadow space-y-4">
+    <!-- OWNER DEDICATED DASHBOARD (Only visible for 09880163068 / PW 392009) -->
+    <div id="ownerView" class="hidden space-y-4">
+      <!-- Owner Payment & QR Settings -->
+      <div class="bg-white rounded-3xl p-5 border-2 border-[#00B14F] grab-shadow space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-black text-slate-900">Owner KPay QR & အချက်အလက် ပြင်ဆင်ရန်</h2>
+            <p class="text-[11px] text-slate-500">Driver များ Sign-Up လုပ်ချိန်တွင် မြင်ရမည့် QR၊ နာမည်နှင့် ဖုန်းနံပါတ်</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#E8F8EF] text-[#008A3E] text-[11px] font-bold">OWNER ONLY</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+          <div class="text-center space-y-2">
+            <img id="ownerKpayQrPreview" src="" alt="KPay QR" class="w-36 h-36 object-contain mx-auto rounded-2xl border border-slate-200 bg-slate-50 p-1" />
+            <input id="ownerKpayQrInput" type="file" accept="image/*" onchange="updateOwnerQrFile(this)" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-[#00B14F] file:text-white file:font-bold" />
+          </div>
+
+          <div class="md:col-span-2 space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">KPay Name</label>
+              <input id="ownerKpayNameInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 font-semibold focus:outline-none focus:border-[#00B14F]" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">KPay Phone</label>
+              <input id="ownerKpayPhoneInput" type="tel" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 font-semibold focus:outline-none focus:border-[#00B14F]" />
+            </div>
+            <button onclick="saveOwnerKpaySettings()" class="px-5 py-2.5 rounded-xl bg-[#00B14F] hover:bg-[#008A3E] text-white font-black text-xs shadow transition">
+              KPay အချက်အလက် သိမ်းဆည်းမည်
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Owner Driver Management -->
+      <div class="bg-white rounded-3xl p-5 border-2 border-amber-400 grab-shadow space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-black text-amber-800">OWNER စီမံခန့်ခွဲမှု • Driver စာရင်း (<span id="ownerDriverCount">0</span>)</h3>
-            <p class="text-[11px] text-slate-500">Driver မှတ်တမ်းများကို ပြင်ဆင်၊ ဖျက်သိမ်း၊ လစဉ်ကြေး စစ်ဆေးနိုင်သည်</p>
+            <p class="text-[11px] text-slate-500">မျက်နှာပုံ၊ မှတ်ပုံတင်ပုံ၊ ကားနံပါတ်၊ ကားပုံနှင့် လစဉ်ကြေးများ စိတ်ကြိုက် ပြင်/ဖျက် နိုင်သည်</p>
           </div>
           <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold self-start sm:self-auto">OWNER</span>
         </div>
 
-        <p class="text-xs text-slate-600 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
-          Driver လစဉ်ကြေး — <strong>၁ လ ၁၀,၀၀၀ ကျပ် (10,000 Ks)</strong> | KPay: <strong>09880163068</strong> (Kyaw Zin Soe)
-        </p>
-
-        <input id="ownerDriverSearch" type="text" oninput="renderOwnerDrivers()" placeholder="🔍 Driver နာမည်၊ ဖုန်းနံပါတ်၊ ကားအမျိုးအစားဖြင့် ရှာရန်..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs focus:outline-none focus:border-amber-500 focus:bg-white" />
+        <input id="ownerDriverSearch" type="text" oninput="renderOwnerDrivers()" placeholder="🔍 Driver နာမည်၊ ဖုန်း၊ ကားနံပါတ်၊ ID ကတ်ဖြင့် ရှာရန်..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs focus:outline-none focus:border-amber-500 focus:bg-white" />
 
         <div id="ownerDriversList" class="space-y-3 text-xs"></div>
       </div>
@@ -356,7 +402,7 @@
 
   <!-- OWNER EDIT DRIVER MODAL -->
   <div id="editDriverModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl p-6 grab-shadow space-y-4">
+    <div class="w-full max-w-md bg-white rounded-3xl p-6 grab-shadow space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
         <h3 class="text-base font-black text-slate-900">Driver အချက်အလက် ပြင်ဆင်ရန်</h3>
         <button onclick="closeEditDriver()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
@@ -377,9 +423,15 @@
           <label class="block font-bold text-slate-700 mb-1">ID ကတ် / မှတ်ပုံတင်နံပါတ်</label>
           <input id="editDriverIdCard" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:outline-none focus:border-[#00B14F]" />
         </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">ကားအမျိုးအစား</label>
-          <input id="editDriverCarType" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:outline-none focus:border-[#00B14F]" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ကားအမျိုးအစား</label>
+            <input id="editDriverCarType" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:outline-none focus:border-[#00B14F]" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ကားနံပါတ်</label>
+            <input id="editDriverCarPlate" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:outline-none focus:border-[#00B14F]" />
+          </div>
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">နေထိုင်သည့်နေရာ</label>
@@ -404,9 +456,13 @@
 
   <script>
     const OWNER_PHONE = "09880163068";
+    const OWNER_PASS = "392009";
     const defaultLat = 16.8409, defaultLng = 96.1735;
+
     const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><rect width='120' height='120' rx='16' fill='%23E8F8EF'/><circle cx='60' cy='46' r='20' fill='%2300B14F'/><path d='M25 102c4-20 20-30 35-30s31 10 35 30' fill='%2300B14F'/></svg>";
+    const defaultNrcImg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='100' viewBox='0 0 140 100'><rect width='140' height='100' rx='12' fill='%23FEF3C7'/><rect x='14' y='18' width='36' height='44' rx='6' fill='%23F59E0B'/><rect x='60' y='24' width='64' height='8' rx='4' fill='%23D97706'/><rect x='60' y='40' width='48' height='8' rx='4' fill='%23F59E0B'/><rect x='14' y='74' width='110' height='8' rx='4' fill='%23B45309'/></svg>";
     const defaultCarImg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='120' viewBox='0 0 140 120'><rect width='140' height='120' rx='16' fill='%23EFF6FF'/><rect x='22' y='56' width='96' height='26' rx='8' fill='%232563EB'/><path d='M36 56l10-18h48l10 18z' fill='%2360A5FA'/><circle cx='44' cy='84' r='10' fill='%231E293B'/><circle cx='96' cy='84' r='10' fill='%231E293B'/></svg>";
+    const defaultQrImg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><rect width='200' height='200' fill='%23FFFFFF'/><rect x='16' y='16' width='56' height='56' fill='none' stroke='%230054A6' stroke-width='8'/><rect x='30' y='30' width='28' height='28' fill='%230054A6'/><rect x='128' y='16' width='56' height='56' fill='none' stroke='%230054A6' stroke-width='8'/><rect x='142' y='30' width='28' height='28' fill='%230054A6'/><rect x='16' y='128' width='56' height='56' fill='none' stroke='%230054A6' stroke-width='8'/><rect x='30' y='142' width='28' height='28' fill='%230054A6'/><text x='100' y='108' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='18' fill='%230054A6'>KBZPay QR</text></svg>";
 
     const PRICING = { "Standard": { base: 1600, perKm: 650 } };
 
@@ -430,8 +486,59 @@
     const getHistory = () => JSON.parse(localStorage.getItem("ut_trip_history") || "[]");
     const saveHistory = (arr) => localStorage.setItem("ut_trip_history", JSON.stringify(arr));
 
+    const getKpayConfig = () => JSON.parse(localStorage.getItem("ut_kpay_config") || "null") || {
+      name: "Kyaw Zin Soe",
+      phone: "09880163068",
+      qr: defaultQrImg
+    };
+    const saveKpayConfig = (cfg) => localStorage.setItem("ut_kpay_config", JSON.stringify(cfg));
+
+    function applyKpayConfigUI() {
+      const cfg = getKpayConfig();
+      const sQr = document.getElementById("signupKpayQrImg");
+      const sName = document.getElementById("signupKpayName");
+      const sPhone = document.getElementById("signupKpayPhone");
+      if (sQr) sQr.src = cfg.qr || defaultQrImg;
+      if (sName) sName.textContent = cfg.name || "Kyaw Zin Soe";
+      if (sPhone) sPhone.textContent = cfg.phone || "09880163068";
+
+      const dPhone = document.getElementById("driverBannerKpayPhone");
+      const dName = document.getElementById("driverBannerKpayName");
+      if (dPhone) dPhone.textContent = cfg.phone || "09880163068";
+      if (dName) dName.textContent = cfg.name || "Kyaw Zin Soe";
+
+      const oQr = document.getElementById("ownerKpayQrPreview");
+      const oName = document.getElementById("ownerKpayNameInput");
+      const oPhone = document.getElementById("ownerKpayPhoneInput");
+      if (oQr) oQr.src = cfg.qr || defaultQrImg;
+      if (oName) oName.value = cfg.name || "";
+      if (oPhone) oPhone.value = cfg.phone || "";
+    }
+
+    function updateOwnerQrFile(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const cfg = getKpayConfig();
+        cfg.qr = reader.result;
+        saveKpayConfig(cfg);
+        applyKpayConfigUI();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveOwnerKpaySettings() {
+      const cfg = getKpayConfig();
+      cfg.name = document.getElementById("ownerKpayNameInput").value.trim() || "Kyaw Zin Soe";
+      cfg.phone = document.getElementById("ownerKpayPhoneInput").value.trim() || "09880163068";
+      saveKpayConfig(cfg);
+      applyKpayConfigUI();
+      alert("KPay QR နှင့် အချက်အလက်များကို သိမ်းဆည်းပြီးပါပြီ။");
+    }
+
     function isOwner(user) {
-      return user && user.phone === OWNER_PHONE;
+      return user && user.role === "owner";
     }
 
     function computeRouteFactor(pickupText, dropoffText) {
@@ -620,10 +727,11 @@
 
     function updateAuthFields() {
       document.getElementById("fieldName").classList.toggle("hidden", authMode !== "signup");
-      document.getElementById("fieldIdCard").classList.toggle("hidden", authRole !== "driver");
+      document.getElementById("fieldIdCard").classList.toggle("hidden", !(authRole === "driver" && authMode === "signup"));
       document.getElementById("fieldDriverExtra").classList.toggle("hidden", !(authRole === "driver" && authMode === "signup"));
       document.getElementById("authSubmitBtn").textContent = authMode === "login" ? "အကောင့်ဝင်မည်" : "အကောင့်သစ်ဖွင့်မည်";
       document.getElementById("authMsg").classList.add("hidden");
+      applyKpayConfigUI();
     }
 
     function showAuthMsg(text, isErr = true) {
@@ -640,22 +748,37 @@
       const idCard = document.getElementById("inpIdCard").value.trim();
       const address = document.getElementById("inpAddress").value.trim();
       const carType = document.getElementById("inpCarType").value.trim();
+      const carPlate = document.getElementById("inpCarPlate").value.trim();
+
+      // OWNER DIRECT LOGIN (Works on any tab with 09880163068 / PW 392009)
+      if (phone === OWNER_PHONE && password === OWNER_PASS) {
+        currentUser = {
+          role: "owner",
+          name: "Kyaw Zin Soe",
+          phone: OWNER_PHONE
+        };
+        localStorage.setItem("ut_current_user", JSON.stringify(currentUser));
+        enterApp();
+        return;
+      }
+
       const users = getUsers();
 
       if (authMode === "signup") {
         if (!name) return showAuthMsg("နာမည် ထည့်ပေးပါ။");
-        if (authRole === "driver" && (!idCard || !address || !carType)) {
-          return showAuthMsg("Driver အတွက် ID ကတ်၊ နေထိုင်သည့်နေရာနှင့် ကားအမျိုးအစား ထည့်ပေးပါ။");
+        if (authRole === "driver" && (!idCard || !address || !carType || !carPlate)) {
+          return showAuthMsg("Driver အတွက် ID ကတ်၊ နေထိုင်သည့်နေရာ၊ ကားအမျိုးအစားနှင့် ကားနံပါတ် ထည့်ပေးပါ။");
         }
         if (users.some(u => u.phone === phone && u.role === authRole)) {
           return showAuthMsg("ဒီဖုန်းနံပါတ်ဖြင့် အကောင့်ရှိပြီးသား ဖြစ်ပါတယ်။");
         }
         const driverPhoto = authRole === "driver" ? ((await readFileAsDataURL(document.getElementById("inpDriverPhoto"))) || defaultAvatar) : null;
+        const nrcPhoto = authRole === "driver" ? ((await readFileAsDataURL(document.getElementById("inpNrcPhoto"))) || defaultNrcImg) : null;
         const carPhoto = authRole === "driver" ? ((await readFileAsDataURL(document.getElementById("inpCarPhoto"))) || defaultCarImg) : null;
 
         const newUser = {
-          role: authRole, name, phone, password, idCard, address, carType,
-          driverPhoto, carPhoto, monthlyFeePaid: false, ownerNote: "",
+          role: authRole, name, phone, password, idCard, address, carType, carPlate,
+          driverPhoto, nrcPhoto, carPhoto, monthlyFeePaid: false, ownerNote: "",
           registeredAt: new Date().toLocaleString("my-MM")
         };
         users.push(newUser);
@@ -667,14 +790,10 @@
         const found = users.find(u =>
           u.role === authRole &&
           u.phone === phone &&
-          u.password === password &&
-          (authRole !== "driver" || u.idCard === idCard)
+          u.password === password
         );
         if (!found) {
-          return showAuthMsg(authRole === "driver"
-            ? "ဖုန်းနံပါတ်၊ Password သို့မဟုတ် ID ကတ် မှားနေပါတယ်။"
-            : "ဖုန်းနံပါတ် သို့မဟုတ် Password မှားနေပါတယ်။"
-          );
+          return showAuthMsg("ဖုန်းနံပါတ် သို့မဟုတ် Password မှားနေပါတယ်။");
         }
         currentUser = found;
         localStorage.setItem("ut_current_user", JSON.stringify(currentUser));
@@ -736,16 +855,22 @@
         ? "OWNER"
         : (currentUser.role === "driver" ? "Driver" : "User");
 
+      document.getElementById("mapCard").classList.toggle("hidden", isOwner(currentUser));
       document.getElementById("userView").classList.toggle("hidden", currentUser.role !== "user");
       document.getElementById("driverView").classList.toggle("hidden", currentUser.role !== "driver");
-      document.getElementById("ownerPanel").classList.toggle("hidden", !(currentUser.role === "driver" && isOwner(currentUser)));
+      document.getElementById("ownerView").classList.toggle("hidden", !isOwner(currentUser));
 
-      initMap();
-      recalculateFares(false);
-      if (currentUser.role === "user") detectLocation();
-      if (currentUser.role === "driver" && isOwner(currentUser)) renderOwnerDrivers();
-      renderHistory();
-      syncRideUI();
+      applyKpayConfigUI();
+
+      if (isOwner(currentUser)) {
+        renderOwnerDrivers();
+      } else {
+        initMap();
+        recalculateFares(false);
+        if (currentUser.role === "user") detectLocation();
+        renderHistory();
+        syncRideUI();
+      }
     }
 
     function renderOwnerDrivers() {
@@ -760,6 +885,7 @@
           (d.name || "").toLowerCase().includes(query) ||
           (d.phone || "").toLowerCase().includes(query) ||
           (d.carType || "").toLowerCase().includes(query) ||
+          (d.carPlate || "").toLowerCase().includes(query) ||
           (d.idCard || "").toLowerCase().includes(query)
         );
 
@@ -773,16 +899,12 @@
       }
 
       list.innerHTML = driversWithIdx.map((d, idx) => `
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
-            <div class="flex items-center gap-2.5">
-              <img src="${d.driverPhoto || defaultAvatar}" alt="Driver" class="w-12 h-12 rounded-xl object-cover border border-slate-200 bg-white shrink-0" />
-              <img src="${d.carPhoto || defaultCarImg}" alt="Car" class="w-14 h-12 rounded-xl object-cover border border-slate-200 bg-white shrink-0" />
-              <div>
-                <div class="text-sm font-black text-slate-900">${idx + 1}. ${d.name}</div>
-                <div class="text-[11px] font-bold text-[#008A3E]">ဖုန်း: ${d.phone}</div>
-                ${d.ownerNote ? `<div class="text-[10px] text-amber-700 font-semibold mt-0.5">မှတ်ချက်: ${d.ownerNote}</div>` : ""}
-              </div>
+            <div>
+              <div class="text-sm font-black text-slate-900">${idx + 1}. ${d.name}</div>
+              <div class="text-[11px] font-bold text-[#008A3E]">ဖုန်း: ${d.phone}</div>
+              ${d.ownerNote ? `<div class="text-[10px] text-amber-700 font-semibold mt-0.5">မှတ်ချက်: ${d.ownerNote}</div>` : ""}
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
@@ -798,9 +920,25 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-2 border-t border-slate-200 text-[11px] text-slate-700">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <div class="text-[10px] font-bold text-slate-400 mb-1">မျက်နှာပုံ</div>
+              <img src="${d.driverPhoto || defaultAvatar}" alt="Face" class="w-full h-20 rounded-xl object-cover border border-slate-200 bg-white" />
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-slate-400 mb-1">မှတ်ပုံတင်ပုံ</div>
+              <img src="${d.nrcPhoto || defaultNrcImg}" alt="NRC" class="w-full h-20 rounded-xl object-cover border border-slate-200 bg-white" />
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-slate-400 mb-1">ကားပုံ</div>
+              <img src="${d.carPhoto || defaultCarImg}" alt="Car" class="w-full h-20 rounded-xl object-cover border border-slate-200 bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 pt-2 border-t border-slate-200 text-[11px] text-slate-700">
             <div><span class="text-slate-400">ID ကတ်:</span> <strong>${d.idCard || "-"}</strong></div>
             <div><span class="text-slate-400">ကားအမျိုးအစား:</span> <strong class="text-blue-700">${d.carType || "-"}</strong></div>
+            <div><span class="text-slate-400">ကားနံပါတ်:</span> <strong class="text-slate-900">${d.carPlate || "-"}</strong></div>
             <div><span class="text-slate-400">နေရပ်:</span> <strong>${d.address || "-"}</strong></div>
           </div>
         </div>
@@ -824,6 +962,7 @@
       document.getElementById("editDriverPhone").value = d.phone || "";
       document.getElementById("editDriverIdCard").value = d.idCard || "";
       document.getElementById("editDriverCarType").value = d.carType || "";
+      document.getElementById("editDriverCarPlate").value = d.carPlate || "";
       document.getElementById("editDriverAddress").value = d.address || "";
       document.getElementById("editDriverNote").value = d.ownerNote || "";
       document.getElementById("editDriverModal").classList.remove("hidden");
@@ -842,14 +981,11 @@
       users[idx].phone = document.getElementById("editDriverPhone").value.trim() || users[idx].phone;
       users[idx].idCard = document.getElementById("editDriverIdCard").value.trim();
       users[idx].carType = document.getElementById("editDriverCarType").value.trim();
+      users[idx].carPlate = document.getElementById("editDriverCarPlate").value.trim();
       users[idx].address = document.getElementById("editDriverAddress").value.trim();
       users[idx].ownerNote = document.getElementById("editDriverNote").value.trim();
 
       saveUsers(users);
-      if (currentUser && currentUser.phone === users[idx].phone) {
-        currentUser = users[idx];
-        localStorage.setItem("ut_current_user", JSON.stringify(currentUser));
-      }
       closeEditDriver();
       renderOwnerDrivers();
     }
@@ -942,6 +1078,7 @@
         phone: currentUser.phone,
         idCard: currentUser.idCard,
         carType: currentUser.carType || "Taxi",
+        carPlate: currentUser.carPlate || "-",
         driverPhoto: currentUser.driverPhoto || defaultAvatar,
         carPhoto: currentUser.carPhoto || defaultCarImg
       };
@@ -1040,7 +1177,7 @@
     }
 
     function syncRideUI() {
-      if (!currentUser) return;
+      if (!currentUser || isOwner(currentUser)) return;
       const ride = getRide();
 
       if (currentUser.role === "user") {
@@ -1125,7 +1262,7 @@
       document.getElementById("assignedDriverName").textContent = ride.driver.name;
       document.getElementById("assignedDriverPhone").textContent = ride.driver.phone;
       document.getElementById("assignedCarType").textContent = ride.driver.carType;
-      document.getElementById("assignedDriverId").textContent = ride.driver.idCard;
+      document.getElementById("assignedCarPlate").textContent = ride.driver.carPlate || "-";
       document.getElementById("assignedFare").textContent = `${(ride.fare || 0).toLocaleString()} Ks`;
     }
 
@@ -1139,13 +1276,17 @@
     }
 
     window.addEventListener("storage", (e) => {
-      if (e.key === "ut_active_ride" || e.key === "ut_users" || e.key === "ut_trip_history") {
-        syncRideUI();
-        renderHistory();
-        if (currentUser && currentUser.role === "driver" && isOwner(currentUser)) renderOwnerDrivers();
+      if (e.key === "ut_active_ride" || e.key === "ut_users" || e.key === "ut_trip_history" || e.key === "ut_kpay_config") {
+        applyKpayConfigUI();
+        if (isOwner(currentUser)) renderOwnerDrivers();
+        else {
+          syncRideUI();
+          renderHistory();
+        }
       }
     });
 
+    applyKpayConfigUI();
     if (currentUser) enterApp();
   </script>
 </body>
