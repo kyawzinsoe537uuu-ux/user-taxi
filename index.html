@@ -209,7 +209,7 @@
           </div>
         </div>
 
-        <!-- Route Inputs -->
+        <!-- Grab-style Route Inputs -->
         <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
           <div class="flex items-center gap-3">
             <div class="w-3 h-3 rounded-full bg-amber-400 ring-4 ring-amber-400/20 shrink-0"></div>
@@ -836,36 +836,78 @@
       routeDebounceTimer = setTimeout(() => recalculateFares(true), 450);
     }
 
+    function isInsideYangonBounds(lat, lng) {
+      return (
+        typeof lat === "number" &&
+        typeof lng === "number" &&
+        !Number.isNaN(lat) &&
+        !Number.isNaN(lng) &&
+        lat >= 16.65 &&
+        lat <= 17.05 &&
+        lng >= 95.95 &&
+        lng <= 96.35
+      );
+    }
+
     async function geocodeYangonPlace(queryText) {
-      const cleanedNoNum = queryText.replace(/\s*\([^)]*\)\s*/g, " ").replace(/^\s*\d+\s*[/,-]?\s*/, "").trim();
-      const candidates = [
-        `${cleanedNoNum}, Yangon, Myanmar`,
-        `${cleanedNoNum}, Myanmar`
-      ];
+      const baseClean = queryText
+        .replace(/\s*\([^)]*\)\s*/g, " ")
+        .replace(/^\s*\d+\s*[/,-]?\s*/, "")
+        .trim();
+
+      const normalizedStreet = baseClean
+        .replace(/\b1st\b/gi, "1")
+        .replace(/\b2nd\b/gi, "2")
+        .replace(/\b3rd\b/gi, "3")
+        .replace(/(\d+)(st|nd|rd|th)\b/gi, "$1")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const candidates = Array.from(
+        new Set([
+          `${baseClean}, Yangon, Myanmar`,
+          `${normalizedStreet}, Yangon, Myanmar`,
+          `${baseClean}, Myanmar`,
+          `${normalizedStreet}, Myanmar`
+        ].filter(Boolean))
+      );
 
       for (const q of candidates) {
         try {
-          const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1&lat=${defaultLat}&lon=${defaultLng}`;
+          const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5&lat=${defaultLat}&lon=${defaultLng}`;
           const res = await fetch(url);
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (data && data.features && data.features.length > 0) {
-            const [lng, lat] = data.features[0].geometry.coordinates;
-            if (typeof lat === "number" && typeof lng === "number") {
-              return { lat, lng };
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.features)) {
+              for (const feat of data.features) {
+                const coords = feat && feat.geometry && feat.geometry.coordinates;
+                if (Array.isArray(coords) && coords.length >= 2) {
+                  const lng = Number(coords[0]);
+                  const lat = Number(coords[1]);
+                  if (isInsideYangonBounds(lat, lng)) {
+                    return { lat, lng };
+                  }
+                }
+              }
             }
           }
         } catch (_) {}
-      }
 
-      for (const q of candidates) {
         try {
-          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
+          const viewbox = "95.95,17.05,96.35,16.65";
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&bounded=1&viewbox=${viewbox}&q=${encodeURIComponent(q)}`;
           const res = await fetch(url, { headers: { "Accept": "application/json" } });
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) {
+              for (const item of data) {
+                const lat = parseFloat(item.lat);
+                const lng = parseFloat(item.lon);
+                if (isInsideYangonBounds(lat, lng)) {
+                  return { lat, lng };
+                }
+              }
+            }
           }
         } catch (_) {}
       }
