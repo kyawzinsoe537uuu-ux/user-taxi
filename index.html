@@ -318,15 +318,22 @@
         <div id="driverHistoryList" class="space-y-2 text-xs text-slate-600"></div>
       </div>
 
-      <!-- OWNER PANEL: Driver Info List -->
-      <div id="ownerPanel" class="hidden bg-white rounded-3xl p-5 border-2 border-amber-400 grab-shadow space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-black text-amber-800">OWNER စီမံခန့်ခွဲမှု • Driver စာရင်း (<span id="ownerDriverCount">0</span>)</h3>
-          <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">OWNER</span>
+      <!-- OWNER PANEL: Driver Management (Edit / Delete / Search) -->
+      <div id="ownerPanel" class="hidden bg-white rounded-3xl p-5 border-2 border-amber-400 grab-shadow space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-black text-amber-800">OWNER စီမံခန့်ခွဲမှု • Driver စာရင်း (<span id="ownerDriverCount">0</span>)</h3>
+            <p class="text-[11px] text-slate-500">Driver မှတ်တမ်းများကို ပြင်ဆင်၊ ဖျက်သိမ်း၊ လစဉ်ကြေး စစ်ဆေးနိုင်သည်</p>
+          </div>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold self-start sm:self-auto">OWNER</span>
         </div>
-        <p class="text-xs text-slate-600">
+
+        <p class="text-xs text-slate-600 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
           Driver လစဉ်ကြေး — <strong>၁ လ ၁၀,၀၀၀ ကျပ် (10,000 Ks)</strong> | KPay: <strong>09880163068</strong> (Kyaw Zin Soe)
         </p>
+
+        <input id="ownerDriverSearch" type="text" oninput="renderOwnerDrivers()" placeholder="🔍 Driver နာမည်၊ ဖုန်းနံပါတ်၊ ကားအမျိုးအစားဖြင့် ရှာရန်..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs focus:outline-none focus:border-amber-500 focus:bg-white" />
+
         <div id="ownerDriversList" class="space-y-3 text-xs"></div>
       </div>
     </div>
@@ -347,6 +354,54 @@
     </div>
   </div>
 
+  <!-- OWNER EDIT DRIVER MODAL -->
+  <div id="editDriverModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl p-6 grab-shadow space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <h3 class="text-base font-black text-slate-900">Driver အချက်အလက် ပြင်ဆင်ရန်</h3>
+        <button onclick="closeEditDriver()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+
+      <input type="hidden" id="editDriverIdx" />
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">နာမည်</label>
+          <input id="editDriverName" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:outline-none focus:border-[#00B14F]" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">ဖုန်းနံပါတ်</label>
+          <input id="editDriverPhone" type="tel" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:outline-none focus:border-[#00B14F]" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">ID ကတ် / မှတ်ပုံတင်နံပါတ်</label>
+          <input id="editDriverIdCard" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:outline-none focus:border-[#00B14F]" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">ကားအမျိုးအစား</label>
+          <input id="editDriverCarType" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:outline-none focus:border-[#00B14F]" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">နေထိုင်သည့်နေရာ</label>
+          <input id="editDriverAddress" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:outline-none focus:border-[#00B14F]" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Owner မှတ်ချက် (Notes)</label>
+          <input id="editDriverNote" type="text" placeholder="ဥပမာ - လစဉ်ကြေးပေးပြီး / အထူးမှတ်ချက်" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:outline-none focus:border-[#00B14F]" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button onclick="closeEditDriver()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+          မလုပ်တော့ပါ
+        </button>
+        <button onclick="saveEditedDriver()" class="py-2.5 rounded-xl bg-[#00B14F] hover:bg-[#008A3E] text-white font-black text-xs transition">
+          သိမ်းဆည်းမည်
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const OWNER_PHONE = "09880163068";
     const defaultLat = 16.8409, defaultLng = 96.1735;
@@ -360,7 +415,6 @@
     let currentDistanceKm = 0;
     let currentRouteFactor = 1.0;
     let currentFare = 0;
-    let currentRouteCoords = null;
     let currentUser = JSON.parse(localStorage.getItem("ut_current_user") || "null");
     let map, userMarker, dropoffMarker, routeLine, driverMarker;
     let routeDebounceTimer = null;
@@ -468,7 +522,6 @@
       if (!dropoff) {
         currentDistanceKm = 0;
         currentFare = 0;
-        currentRouteCoords = null;
         if (fareBox) fareBox.classList.add("hidden");
         if (distSummary) distSummary.textContent = "သွားမည့်နေရာ ရိုက်ထည့်ပါ";
         if (routeInfo) routeInfo.textContent = "သွားမည့်လမ်းကြောင်း ရိုက်ထည့်ပါ";
@@ -490,7 +543,6 @@
 
       if (routeResult) {
         currentDistanceKm = routeResult.distanceKm;
-        currentRouteCoords = routeResult.coords;
         drawRoute(startLatLng, routeResult.dLat, routeResult.dLng, routeResult.coords, dropoff);
       } else {
         currentDistanceKm = estimateDistanceKmFallback(pickup, dropoff);
@@ -503,7 +555,6 @@
           [(startLatLng.lat + dLat) / 2 + 0.004, (startLatLng.lng + dLng) / 2 - 0.004],
           [dLat, dLng]
         ];
-        currentRouteCoords = fallbackCoords;
         drawRoute(startLatLng, dLat, dLng, fallbackCoords, dropoff);
       }
 
@@ -604,7 +655,7 @@
 
         const newUser = {
           role: authRole, name, phone, password, idCard, address, carType,
-          driverPhoto, carPhoto, monthlyFeePaid: false,
+          driverPhoto, carPhoto, monthlyFeePaid: false, ownerNote: "",
           registeredAt: new Date().toLocaleString("my-MM")
         };
         users.push(newUser);
@@ -698,31 +749,55 @@
     }
 
     function renderOwnerDrivers() {
-      const drivers = getUsers().filter(u => u.role === "driver");
+      const allUsers = getUsers();
+      const query = (document.getElementById("ownerDriverSearch")?.value || "").trim().toLowerCase();
+
+      const driversWithIdx = allUsers
+        .map((u, userIdx) => ({ ...u, userIdx }))
+        .filter(u => u.role === "driver")
+        .filter(d =>
+          !query ||
+          (d.name || "").toLowerCase().includes(query) ||
+          (d.phone || "").toLowerCase().includes(query) ||
+          (d.carType || "").toLowerCase().includes(query) ||
+          (d.idCard || "").toLowerCase().includes(query)
+        );
+
       const countEl = document.getElementById("ownerDriverCount");
-      if (countEl) countEl.textContent = drivers.length;
+      if (countEl) countEl.textContent = allUsers.filter(u => u.role === "driver").length;
 
       const list = document.getElementById("ownerDriversList");
-      if (drivers.length === 0) {
-        list.innerHTML = `<div class="text-slate-500">စာရင်းသွင်းထားသော Driver အကောင့် မရှိသေးပါ။</div>`;
+      if (driversWithIdx.length === 0) {
+        list.innerHTML = `<div class="text-slate-500 text-center py-4">ကိုက်ညီသော Driver မှတ်တမ်း မရှိသေးပါ။</div>`;
         return;
       }
 
-      list.innerHTML = drivers.map((d, idx) => `
+      list.innerHTML = driversWithIdx.map((d, idx) => `
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
             <div class="flex items-center gap-2.5">
               <img src="${d.driverPhoto || defaultAvatar}" alt="Driver" class="w-12 h-12 rounded-xl object-cover border border-slate-200 bg-white shrink-0" />
               <img src="${d.carPhoto || defaultCarImg}" alt="Car" class="w-14 h-12 rounded-xl object-cover border border-slate-200 bg-white shrink-0" />
               <div>
                 <div class="text-sm font-black text-slate-900">${idx + 1}. ${d.name}</div>
                 <div class="text-[11px] font-bold text-[#008A3E]">ဖုန်း: ${d.phone}</div>
+                ${d.ownerNote ? `<div class="text-[10px] text-amber-700 font-semibold mt-0.5">မှတ်ချက်: ${d.ownerNote}</div>` : ""}
               </div>
             </div>
-            <button onclick="toggleFeePaid(${idx})" class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${d.monthlyFeePaid ? 'bg-[#E8F8EF] text-[#008A3E]' : 'bg-amber-100 text-amber-800'}">
-              ${d.monthlyFeePaid ? '10,000 Ks ပေးပြီး' : '10,000 Ks မပေးရသေး'}
-            </button>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="toggleFeePaidByUserIdx(${d.userIdx})" class="px-2.5 py-1 rounded-lg font-bold ${d.monthlyFeePaid ? 'bg-[#E8F8EF] text-[#008A3E]' : 'bg-amber-100 text-amber-800'}">
+                ${d.monthlyFeePaid ? '10,000 Ks ပေးပြီး' : '10,000 Ks မပေးရသေး'}
+              </button>
+              <button onclick="openEditDriver(${d.userIdx})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold">
+                ပြင်မည်
+              </button>
+              <button onclick="deleteDriver(${d.userIdx})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold">
+                ဖျက်မည်
+              </button>
+            </div>
           </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-2 border-t border-slate-200 text-[11px] text-slate-700">
             <div><span class="text-slate-400">ID ကတ်:</span> <strong>${d.idCard || "-"}</strong></div>
             <div><span class="text-slate-400">ကားအမျိုးအစား:</span> <strong class="text-blue-700">${d.carType || "-"}</strong></div>
@@ -732,18 +807,59 @@
       `).join("");
     }
 
-    function toggleFeePaid(driverIdx) {
+    function toggleFeePaidByUserIdx(userIdx) {
       const users = getUsers();
-      let dCount = -1;
-      for (let i = 0; i < users.length; i++) {
-        if (users[i].role === "driver") {
-          dCount++;
-          if (dCount === driverIdx) {
-            users[i].monthlyFeePaid = !users[i].monthlyFeePaid;
-            break;
-          }
-        }
+      if (!users[userIdx]) return;
+      users[userIdx].monthlyFeePaid = !users[userIdx].monthlyFeePaid;
+      saveUsers(users);
+      renderOwnerDrivers();
+    }
+
+    function openEditDriver(userIdx) {
+      const users = getUsers();
+      const d = users[userIdx];
+      if (!d) return;
+      document.getElementById("editDriverIdx").value = userIdx;
+      document.getElementById("editDriverName").value = d.name || "";
+      document.getElementById("editDriverPhone").value = d.phone || "";
+      document.getElementById("editDriverIdCard").value = d.idCard || "";
+      document.getElementById("editDriverCarType").value = d.carType || "";
+      document.getElementById("editDriverAddress").value = d.address || "";
+      document.getElementById("editDriverNote").value = d.ownerNote || "";
+      document.getElementById("editDriverModal").classList.remove("hidden");
+    }
+
+    function closeEditDriver() {
+      document.getElementById("editDriverModal").classList.add("hidden");
+    }
+
+    function saveEditedDriver() {
+      const idx = parseInt(document.getElementById("editDriverIdx").value, 10);
+      const users = getUsers();
+      if (!users[idx]) return;
+
+      users[idx].name = document.getElementById("editDriverName").value.trim() || users[idx].name;
+      users[idx].phone = document.getElementById("editDriverPhone").value.trim() || users[idx].phone;
+      users[idx].idCard = document.getElementById("editDriverIdCard").value.trim();
+      users[idx].carType = document.getElementById("editDriverCarType").value.trim();
+      users[idx].address = document.getElementById("editDriverAddress").value.trim();
+      users[idx].ownerNote = document.getElementById("editDriverNote").value.trim();
+
+      saveUsers(users);
+      if (currentUser && currentUser.phone === users[idx].phone) {
+        currentUser = users[idx];
+        localStorage.setItem("ut_current_user", JSON.stringify(currentUser));
       }
+      closeEditDriver();
+      renderOwnerDrivers();
+    }
+
+    function deleteDriver(userIdx) {
+      const users = getUsers();
+      const d = users[userIdx];
+      if (!d) return;
+      if (!confirm(`Driver "${d.name}" (${d.phone}) မှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား?`)) return;
+      users.splice(userIdx, 1);
       saveUsers(users);
       renderOwnerDrivers();
     }
