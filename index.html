@@ -160,10 +160,10 @@
 
   <!-- DASHBOARD -->
   <section id="appScreen" class="hidden max-w-5xl w-full mx-auto px-4 py-4 space-y-4 flex-1 pb-24">
-    <!-- Live Map Card -->
-    <div class="bg-white border border-slate-200 rounded-3xl p-2 grab-shadow relative">
+    <!-- Live Map Card (No foreign flag, button placed bottom-right inside map) -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-2 grab-shadow relative overflow-hidden">
       <div id="map"></div>
-      <button onclick="detectLocation()" class="absolute top-4 right-4 z-[400] px-3 py-1.5 rounded-full bg-white text-[#008A3E] border border-slate-200 shadow font-bold text-xs flex items-center gap-1.5 hover:bg-emerald-50">
+      <button onclick="detectLocation()" class="absolute bottom-4 right-4 z-[400] px-3 py-1.5 rounded-full bg-white text-[#008A3E] border border-slate-200 shadow-md font-bold text-xs flex items-center gap-1.5 hover:bg-emerald-50">
         <span>📍</span> တည်ရှိရာပြန်ရှာရန်
       </button>
     </div>
@@ -495,10 +495,10 @@
 
     function initMap() {
       if (!map) {
-        map = L.map("map").setView([defaultLat, defaultLng], 14);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "© OpenStreetMap"
-        }).addTo(map);
+        map = L.map("map", {
+          attributionControl: false
+        }).setView([defaultLat, defaultLng], 14);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
         userMarker = L.marker([defaultLat, defaultLng]).addTo(map).bindPopup("မိမိတည်ရှိရာ").openPopup();
       }
       setTimeout(() => map.invalidateSize(), 150);
