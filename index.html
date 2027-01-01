@@ -825,9 +825,29 @@
     function initMap() {
       if (!map) {
         map = L.map("map", { attributionControl: false }).setView([defaultLat, defaultLng], 14);
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+
+        const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          subdomains: ["a", "b", "c"],
           maxZoom: 19
-        }).addTo(map);
+        });
+
+        const fallbackMapLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 19
+        });
+
+        let errorCount = 0;
+        let switched = false;
+
+        osmLayer.on("tileerror", () => {
+          errorCount++;
+          if (!switched && errorCount >= 3) {
+            switched = true;
+            map.removeLayer(osmLayer);
+            fallbackMapLayer.addTo(map);
+          }
+        });
+
+        osmLayer.addTo(map);
         userMarker = L.marker([defaultLat, defaultLng]).addTo(map).bindPopup("မိမိတည်ရှိရာ").openPopup();
       }
       setTimeout(() => map.invalidateSize(), 150);
