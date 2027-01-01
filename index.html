@@ -160,7 +160,7 @@
 
   <!-- DASHBOARD -->
   <section id="appScreen" class="hidden max-w-5xl w-full mx-auto px-4 py-4 space-y-4 flex-1 pb-24">
-    <!-- Live Map Card (No foreign flag, button placed bottom-right inside map) -->
+    <!-- Live Map Card -->
     <div class="bg-white border border-slate-200 rounded-3xl p-2 grab-shadow relative overflow-hidden">
       <div id="map"></div>
       <button onclick="detectLocation()" class="absolute bottom-4 right-4 z-[400] px-3 py-1.5 rounded-full bg-white text-[#008A3E] border border-slate-200 shadow-md font-bold text-xs flex items-center gap-1.5 hover:bg-emerald-50">
@@ -177,8 +177,8 @@
             <p class="text-xs text-slate-500">မိမိတည်ရှိရာနှင့် သွားမည့်နေရာကို ရွေးချယ်ပါ</p>
           </div>
           <div class="text-right">
-            <span id="surgeBadge" class="px-2.5 py-1 rounded-full bg-[#E8F8EF] text-[#008A3E] text-[11px] font-bold">Standard Rate (1.0x)</span>
-            <div id="distanceSummary" class="text-[11px] font-bold text-slate-500 mt-1">ခန့်မှန်းအကွာအဝေး: 5.0 km</div>
+            <span id="surgeBadge" class="px-2.5 py-1 rounded-full bg-[#E8F8EF] text-[#008A3E] text-[11px] font-bold">Standard Rate</span>
+            <div id="distanceSummary" class="text-[11px] font-bold text-slate-500 mt-1">သွားမည့်နေရာ ရိုက်ထည့်ပါ</div>
           </div>
         </div>
 
@@ -201,17 +201,17 @@
           </div>
         </div>
 
-        <!-- Single Flat Rate Fare Box (ဘယ်ကားမဆို ဈေးတူ) -->
-        <div class="bg-[#E8F8EF] border-2 border-[#00B14F] rounded-2xl p-4 flex items-center justify-between">
+        <!-- Single Flat Rate Fare Box (Hidden until destination is entered) -->
+        <div id="farePreviewBox" class="hidden bg-[#E8F8EF] border-2 border-[#00B14F] rounded-2xl p-4 flex items-center justify-between">
           <div>
             <div class="text-sm font-extrabold text-slate-900">Taxi (ဘယ်ကားမဆို ဈေးတူ)</div>
             <div class="text-[11px] text-slate-600">Base 1,600 + 650/km</div>
           </div>
-          <div id="price-Standard" class="text-xl font-black text-[#008A3E]">4,900 Ks</div>
+          <div id="price-Standard" class="text-xl font-black text-[#008A3E]">0 Ks</div>
         </div>
 
         <button onclick="requestRide()" class="w-full py-3.5 rounded-2xl bg-[#00B14F] hover:bg-[#008A3E] text-white font-black text-sm shadow-lg transition">
-          ကားခေါ်မည် (<span id="selectedVehicleFareLabel">4,900 Ks</span>)
+          ကားခေါ်မည်
         </button>
       </div>
 
@@ -300,16 +300,16 @@
         လောလောဆယ် ကားခေါ်နေသူ မရှိသေးပါ...
       </div>
 
-      <!-- OWNER PANEL -->
+      <!-- OWNER PANEL: Driver Info List -->
       <div id="ownerPanel" class="hidden bg-white rounded-3xl p-5 border-2 border-amber-400 grab-shadow space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-base font-black text-amber-800">OWNER စီမံခန့်ခွဲမှု (09880163068)</h3>
+          <h3 class="text-base font-black text-amber-800">OWNER စီမံခန့်ခွဲမှု • Driver စာရင်း (<span id="ownerDriverCount">0</span>)</h3>
           <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">OWNER</span>
         </div>
         <p class="text-xs text-slate-600">
           Driver လစဉ်ကြေး — <strong>၁ လ ၁၀,၀၀၀ ကျပ် (10,000 Ks)</strong> | KPay: <strong>09880163068</strong> (Kyaw Zin Soe)
         </p>
-        <div id="ownerDriversList" class="space-y-2 text-xs"></div>
+        <div id="ownerDriversList" class="space-y-3 text-xs"></div>
       </div>
     </div>
   </section>
@@ -326,10 +326,9 @@
 
     let authRole = "user";
     let authMode = "login";
-    let selectedVehicleName = "Standard";
-    let currentDistanceKm = 5.0;
+    let currentDistanceKm = 0;
     let currentMultiplier = 1.0;
-    let currentFares = { "Standard": 4900 };
+    let currentFare = 0;
     let currentUser = JSON.parse(localStorage.getItem("ut_current_user") || "null");
     let map, userMarker, driverMarker;
 
@@ -356,7 +355,7 @@
 
     function estimateDistanceKm(pickupText, dropoffText) {
       const cleanDrop = (dropoffText || "").trim();
-      if (!cleanDrop) return 5.0;
+      if (!cleanDrop) return 0;
       let hash = 0;
       const combined = (pickupText + "|" + cleanDrop).toLowerCase();
       for (let i = 0; i < combined.length; i++) {
@@ -372,24 +371,33 @@
 
     function recalculateFares() {
       const pickup = document.getElementById("pickupInput").value;
-      const dropoff = document.getElementById("dropoffInput").value;
+      const dropoff = document.getElementById("dropoffInput").value.trim();
+      const fareBox = document.getElementById("farePreviewBox");
+      const distSummary = document.getElementById("distanceSummary");
+      const badge = document.getElementById("surgeBadge");
+
+      if (!dropoff) {
+        currentDistanceKm = 0;
+        currentFare = 0;
+        if (fareBox) fareBox.classList.add("hidden");
+        if (distSummary) distSummary.textContent = "သွားမည့်နေရာ ရိုက်ထည့်ပါ";
+        if (badge) badge.textContent = "Standard Rate";
+        return;
+      }
+
       currentDistanceKm = estimateDistanceKm(pickup, dropoff);
       currentMultiplier = computeSurgeMultiplier();
 
-      document.getElementById("distanceSummary").textContent = `ခန့်မှန်းအကွာအဝေး: ${currentDistanceKm.toFixed(1)} km`;
-      const badge = document.getElementById("surgeBadge");
-      badge.textContent = currentMultiplier > 1.0 ? `Peak/Demand (${currentMultiplier}x)` : `Standard Rate (${currentMultiplier}x)`;
+      if (fareBox) fareBox.classList.remove("hidden");
+      if (distSummary) distSummary.textContent = `ခန့်မှန်းအကွာအဝေး: ${currentDistanceKm.toFixed(1)} km`;
+      if (badge) badge.textContent = currentMultiplier > 1.0 ? `Peak/Demand (${currentMultiplier}x)` : `Standard Rate (${currentMultiplier}x)`;
 
       const cfg = PRICING["Standard"];
       const raw = (cfg.base + currentDistanceKm * cfg.perKm) * currentMultiplier;
-      const fare = roundTo100(raw);
-      currentFares["Standard"] = fare;
+      currentFare = roundTo100(raw);
 
       const priceEl = document.getElementById("price-Standard");
-      if (priceEl) priceEl.textContent = `${fare.toLocaleString()} Ks`;
-
-      const fareBtnEl = document.getElementById("selectedVehicleFareLabel");
-      if (fareBtnEl) fareBtnEl.textContent = `${fare.toLocaleString()} Ks`;
+      if (priceEl) priceEl.textContent = `${currentFare.toLocaleString()} Ks`;
     }
 
     function readFileAsDataURL(input) {
@@ -460,7 +468,19 @@
         const driverPhoto = authRole === "driver" ? ((await readFileAsDataURL(document.getElementById("inpDriverPhoto"))) || defaultAvatar) : null;
         const carPhoto = authRole === "driver" ? ((await readFileAsDataURL(document.getElementById("inpCarPhoto"))) || defaultCarImg) : null;
 
-        const newUser = { role: authRole, name, phone, password, idCard, address, carType, driverPhoto, carPhoto, monthlyFeePaid: false };
+        const newUser = {
+          role: authRole,
+          name,
+          phone,
+          password,
+          idCard,
+          address,
+          carType,
+          driverPhoto,
+          carPhoto,
+          monthlyFeePaid: false,
+          registeredAt: new Date().toLocaleString("my-MM")
+        };
         users.push(newUser);
         saveUsers(users);
         currentUser = newUser;
@@ -553,19 +573,36 @@
 
     function renderOwnerDrivers() {
       const drivers = getUsers().filter(u => u.role === "driver");
+      const countEl = document.getElementById("ownerDriverCount");
+      if (countEl) countEl.textContent = drivers.length;
+
       const list = document.getElementById("ownerDriversList");
       if (drivers.length === 0) {
-        list.innerHTML = `<div class="text-slate-500">Driver အကောင့် မရှိသေးပါ။</div>`;
+        list.innerHTML = `<div class="text-slate-500">စာရင်းသွင်းထားသော Driver အကောင့် မရှိသေးပါ။</div>`;
         return;
       }
+
       list.innerHTML = drivers.map((d, idx) => `
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-          <div>
-            <strong class="text-slate-900">${d.name}</strong> (${d.phone}) • <span class="text-blue-700 font-semibold">${d.carType || "-"}</span>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <img src="${d.driverPhoto || defaultAvatar}" alt="Driver" class="w-12 h-12 rounded-xl object-cover border border-slate-200 bg-white shrink-0" />
+              <img src="${d.carPhoto || defaultCarImg}" alt="Car" class="w-14 h-12 rounded-xl object-cover border border-slate-200 bg-white shrink-0" />
+              <div>
+                <div class="text-sm font-black text-slate-900">${idx + 1}. ${d.name}</div>
+                <div class="text-[11px] font-bold text-[#008A3E]">ဖုန်း: ${d.phone}</div>
+              </div>
+            </div>
+            <button onclick="toggleFeePaid(${idx})" class="px-2.5 py-1 rounded-lg font-bold shrink-0 ${d.monthlyFeePaid ? 'bg-[#E8F8EF] text-[#008A3E]' : 'bg-amber-100 text-amber-800'}">
+              ${d.monthlyFeePaid ? '10,000 Ks ပေးပြီး' : '10,000 Ks မပေးရသေး'}
+            </button>
           </div>
-          <button onclick="toggleFeePaid(${idx})" class="px-2.5 py-1 rounded-lg font-bold ${d.monthlyFeePaid ? 'bg-[#E8F8EF] text-[#008A3E]' : 'bg-amber-100 text-amber-800'}">
-            ${d.monthlyFeePaid ? '10,000 Ks ပေးပြီး' : '10,000 Ks မပေးရသေး'}
-          </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-2 border-t border-slate-200 text-[11px] text-slate-700">
+            <div><span class="text-slate-400">ID ကတ်:</span> <strong>${d.idCard || "-"}</strong></div>
+            <div><span class="text-slate-400">ကားအမျိုးအစား:</span> <strong class="text-blue-700">${d.carType || "-"}</strong></div>
+            <div><span class="text-slate-400">နေရပ်:</span> <strong>${d.address || "-"}</strong></div>
+          </div>
         </div>
       `).join("");
     }
@@ -602,7 +639,7 @@
         distanceKm: currentDistanceKm,
         multiplier: currentMultiplier,
         vehicle: "Taxi",
-        fare: currentFares["Standard"],
+        fare: currentFare,
         driver: null,
         eta: 5,
         driverLat: defaultLat + 0.012,
@@ -674,7 +711,7 @@
         if (ride.status === "searching") {
           document.getElementById("statusDot").className = "w-3.5 h-3.5 rounded-full bg-amber-400 pulse-ring";
           document.getElementById("rideStatusTitle").textContent = "အနီးတစ်ဝိုက်ရှိ ကားတစ်စီးကို ခေါ်ပေးနေပါသည်";
-          document.getElementById("rideStatusSub").textContent = `Taxi • ${(ride.fare || 0).toLocaleString()} Ks (${ride.distanceKm || 5} km)`;
+          document.getElementById("rideStatusSub").textContent = `Taxi • ${(ride.fare || 0).toLocaleString()} Ks (${ride.distanceKm || 0} km)`;
           driverBox.classList.add("hidden");
         } else if (ride.status === "accepted") {
           document.getElementById("statusDot").className = "w-3.5 h-3.5 rounded-full bg-[#00B14F] pulse-ring";
@@ -711,7 +748,7 @@
           document.getElementById("reqUserPhone").textContent = ride.userPhone;
           document.getElementById("reqPickup").textContent = ride.pickup;
           document.getElementById("reqDropoff").textContent = ride.dropoff;
-          document.getElementById("reqVehicleFare").textContent = `${(ride.fare || 0).toLocaleString()} Ks (${ride.distanceKm || 5} km)`;
+          document.getElementById("reqVehicleFare").textContent = `${(ride.fare || 0).toLocaleString()} Ks (${ride.distanceKm || 0} km)`;
         } else if (ride.driver && ride.driver.phone === currentUser.phone) {
           incoming.classList.add("hidden");
           active.classList.remove("hidden");
@@ -720,7 +757,7 @@
             <div>ခရီးသည်: <strong>${ride.userName}</strong> (${ride.userPhone})</div>
             <div>မိမိတည်ရှိရာ (ခရီးသည်): ${ride.pickup}</div>
             <div>သွားမည့်နေရာ: ${ride.dropoff}</div>
-            <div>ခန့်မှန်းကျသင့်ငွေ: <strong>${(ride.fare || 0).toLocaleString()} Ks (${ride.distanceKm || 5} km)</strong></div>
+            <div>ခန့်မှန်းကျသင့်ငွေ: <strong>${(ride.fare || 0).toLocaleString()} Ks (${ride.distanceKm || 0} km)</strong></div>
             <div>အခြေအနေ: <strong>${ride.status === 'arrived' ? 'ကားရောက်ပါပြီ' : 'ကားလာနေပါပြီ'}</strong></div>
           `;
         } else {
